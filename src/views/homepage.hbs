@@ -1,0 +1,6 @@
+<h1>Welcome to EssayRev</h1>
+{{#if user}}
+  <p>Hello, {{user.username}}! <a href="/logout">Logout</a></p>
+{{else}}
+  <p><a href="/login">Login</a> or <a href="/signup">Sign up</a></p>
+{{/if}}
