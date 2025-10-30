@@ -1,117 +1,184 @@
-The content below is an example project proposal / requirements document. Replace the text below the lines marked "__TODO__" with details specific to your project. Remove the "TODO" lines.
 
-(__TODO__: your project name)
 
-# Shoppy Shoperson 
+## EssayRev
 
-## Overview
+Overview
 
-(__TODO__: a brief one or two paragraph, high-level description of your project)
+EssayRev is a peer-review web application where users can post essays and receive constructive feedback from others. Each user can write essays, share them publicly or privately with specific people, and review essays written by other users.
 
-Remembering what to buy at the grocery store is waaaaay too difficult. Also, shopping for groceries when you're hungry leads to regrettable purchases. Sooo... that's where Shoppy Shoperson comes in!
+The app allows writers to:
 
-Shoppy Shoperson is a web app that will allow users to keep track of multiple grocery lists. Users can register and login. Once they're logged in, they can create or view their grocery list. For every list that they have, they can add items to the list or cross off items.
+Post essays with titles, tags, and content.
+
+Choose the essay’s visibility — public (anyone can read and review) or private (only specific users can access).
+
+Receive reviews with ratings and comments.
+
+View all essays they’ve written, essays shared with them, and public essays in one dashboard.
+
+Reviewers can rate essays (1–5 stars), add comments, and earn “review points” for each feedback they provide. This encourages collaboration and helps users improve their writing.
 
 
 ## Data Model
 
-(__TODO__: a description of your application's data and their relationships to each other) 
+The application stores Users, Essays, and Reviews.
 
-The application will store Users, Lists and Items
+Each user can post multiple essays.
 
-* users can have multiple lists (via references)
-* each list can have multiple items (by embedding)
+Each essay can have multiple reviews.
 
-(__TODO__: sample documents)
+Essays can be public or private (visible only to selected users).
 
-An Example User:
+Each review references both the essay and the reviewer.
 
-```javascript
-{
-  username: "shannonshopper",
-  hash: // a password hash,
-  lists: // an array of references to List documents
-}
-```
+Example Documents
 
-An Example List with Embedded Items:
+User:
 
 ```javascript
 {
-  user: // a reference to a User object
-  name: "Breakfast foods",
-  items: [
-    { name: "pancakes", quantity: "9876", checked: false},
-    { name: "ramen", quantity: "2", checked: true},
-  ],
-  createdAt: // timestamp
+  username: "belwriter",
+  email: "bel@essayrev.com",
+  passwordHash: "hashed_password_here",
+  points: 12, // points earned by reviewing essays
+  createdAt: ISODate("2025-10-29T18:00:00Z")
+}
+
+```
+
+Essay:
+
+```javascript
+
+{
+  author: ObjectId("..."), // reference to User
+  title: "The Ethics of AI",
+  content: "Artificial intelligence is reshaping the future...",
+  tags: ["AI", "ethics", "technology"],
+  visibility: "private", // or "public"
+  allowedViewers: [ObjectId("userId1"), ObjectId("userId2")],
+  avgRating: 4.5,
+  createdAt: ISODate("2025-10-29T18:00:00Z")
+}
+```
+
+Review :
+```javascript
+{
+  essay: ObjectId("essayId"),
+  reviewer: ObjectId("userId"),
+  rating: 5,
+  comment: "Excellent structure and clarity!",
+  createdAt: ISODate("2025-10-29T19:00:00Z")
 }
 ```
 
 
-## [Link to Commented First Draft Schema](db.mjs) 
 
-(__TODO__: create a first draft of your Schemas in db.mjs and link to it)
+## [Link to Commented First Draft Schema](db.mjs)
+Schemas included: UserSchema, EssaySchema, ReviewSchema
+
 
 ## Wireframes
 
-(__TODO__: wireframes for all of the pages on your site; they can be as simple as photos of drawings or you can use a tool like Balsamiq, Omnigraffle, etc.)
+/homepage – landing page introducing EssayRev and its core features  
+![homepage](documentation/homepage.png)
 
-/list/create - page for creating a new shopping list
+/signup – page for creating a new user account  
+![signup](documentation/signup.png)
 
-![list create](documentation/list-create.png)
+/login – page for logging in to an existing account  
+![login](documentation/login.png)
 
-/list - page for showing all shopping lists
+/dashboard – main user dashboard with quick stats and recent activity  
+![dashboard](documentation/dashboard.png)
 
-![list](documentation/list.png)
+/myessay – page showing all essays created by the logged-in user  
+![myessay](documentation/myessay.png)
 
-/list/slug - page for showing specific shopping list
+/sharedessay – page displaying essays shared privately with the user  
+![sharedessay](documentation/sharedessay.png)
 
-![list](documentation/list-slug.png)
+/publicessay – page listing all public essays for browsing and review  
+![publicessay](documentation/publicessay.png)
+
+/addnewessay – page for submitting a new essay (title, content, tags, visibility)  
+![addnewessay](documentation/addnewessay.png)
+
+/editessay – page for editing an existing essay  
+![editessay](documentation/editessay.png)
+
+/addreview – page for reviewing another user’s essay (rating + comment)  
+![addreview](documentation/addreview.png)
+
+
+
 
 ## Site map
 
-(__TODO__: draw out a site map that shows how pages are related to each other)
-
-Here's a [complex example from wikipedia](https://upload.wikimedia.org/wikipedia/commons/2/20/Sitemap_google.jpg), but you can create one without the screenshots, drop shadows, etc. ... just names of pages and where they flow to.
+/sitemap – overview diagram of all pages and navigation flow  
+![sitemap](documentation/sitemap.png)
 
 ## User Stories or Use Cases
 
-(__TODO__: write out how your application will be used through [user stories](http://en.wikipedia.org/wiki/User_story#Format) and / or [use cases](https://en.wikipedia.org/wiki/Use_case))
+User Stories / Use Cases
 
-1. as non-registered user, I can register a new account with the site
-2. as a user, I can log in to the site
-3. as a user, I can create a new grocery list
-4. as a user, I can view all of the grocery lists I've created in a single list
-5. as a user, I can add items to an existing grocery list
-6. as a user, I can cross off items in an existing grocery list
+  As a non-registered user, I can create an account to use EssayRev.
+
+  As a registered user, I can log in to my dashboard.
+
+  As a user, I can create a new essay by filling out a form.
+
+  As a user, I can choose to make an essay public or share it privately with selected users.
+
+  As a user, I can view essays shared with me and all public essays.
+
+  As a user, I can post a review on another user’s essay.
+
+  As a user, I can view reviews left on my essays.
+
+  As a user, I can edit or delete my essays.
+
 
 ## Research Topics
 
-(__TODO__: the research topics that you're planning on working on along with their point values... and the total points of research topics listed)
+(2 points) Tailwind CSS – used to create responsive and modern UI with custom typography for essay readability.
 
-* (5 points) Integrate user authentication
-    * I'm going to be using passport for user authentication
-    * And account has been made for testing; I'll email you the password
-    * see <code>cs.nyu.edu/~jversoza/ait-final/register</code> for register page
-    * see <code>cs.nyu.edu/~jversoza/ait-final/login</code> for login page
-* (4 points) Perform client side form validation using a JavaScript library
-    * see <code>cs.nyu.edu/~jversoza/ait-final/my-form</code>
-    * if you put in a number that's greater than 5, an error message will appear in the dom
-* (5 points) vue.js
-    * used vue.js as the frontend framework; it's a challenging library to learn, so I've assigned it 5 points
+(2 points) ESLint + Vite integration – automatic linting on save to maintain consistent code style.
 
-10 points total out of 8 required points (___TODO__: addtional points will __not__ count for extra credit)
+(3 points) Unit testing with Vitest – for testing models and service logic (EssayService, ReviewService).
+
+(5 points) Functional testing with Playwright – simulates user flows like login, posting, and reviewing essays.
+
+Total: 12 points (only 10 required)
 
 
-## [Link to Initial Main Project File](app.mjs) 
 
-(__TODO__: create a skeleton Express application with a package.json, app.mjs, views folder, etc. ... and link to your initial app.mjs)
+## Link to Initial Main Project File
+
+Includes:
+
+Express setup with routes (index.mjs, essays.mjs, auth.mjs)
+
+MongoDB connection via mongoose
+
+Session handling via express-session and connect-mongo
+
+Template rendering via hbs
 
 ## Annotations / References Used
 
-(__TODO__: list any tutorials/references/etc. that you've based your code off of)
+Express.js Documentation
+ – for route and middleware setup.
 
-1. [passport.js authentication docs](http://passportjs.org/docs) - (add link to source code that was based on this)
-2. [tutorial on vue.js](https://vuejs.org/v2/guide/) - (add link to source code that was based on this)
+Mongoose Docs
+ – for defining and managing MongoDB schemas.
 
+Tailwind CSS Guide
+ – for UI design and layout.
+
+Vitest Official Docs
+ – for writing unit tests.
+
+Playwright Docs
+ – for end-to-end testing setup.
