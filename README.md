@@ -23,13 +23,13 @@ Reviewers can rate essays (1–5 stars), add comments, and earn “review points
 
 The application stores Users, Essays, and Reviews.
 
-Each user can post multiple essays.
+  Each user can post multiple essays.
 
-Each essay can have multiple reviews.
+  Each essay can have multiple reviews.
 
-Essays can be public or private (visible only to selected users).
+  Essays can be public or private (visible only to selected users).
 
-Each review references both the essay and the reviewer.
+  Each review references both the essay and the reviewer.
 
 Example Documents
 
