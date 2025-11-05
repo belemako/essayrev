@@ -1,9 +1,8 @@
 // EssayRev Database Setup
-
 import mongoose from 'mongoose';
 
 // Connect to MongoDB
-const DB_URI = process.env.DSN || 'mongodb://127.0.0.1:27017/essayrev';
+const DB_URI = process.env.DSN;
 
 mongoose.connect(DB_URI)
   .then(() => console.log(`Connected to MongoDB: ${DB_URI}`))
