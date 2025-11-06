@@ -1,4 +1,4 @@
-// EssayRev Database Setup
+//src/db.mjs
 import mongoose from 'mongoose';
 
 // Connect to MongoDB
