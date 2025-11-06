@@ -1,12 +1,12 @@
 //src/db.mjs
-import mongoose from 'mongoose';
+import mongoose from "mongoose";
 
 // Connect to MongoDB
 const DB_URI = process.env.DSN;
 
 mongoose.connect(DB_URI)
   .then(() => console.log(`Connected to MongoDB: ${DB_URI}`))
-  .catch(err => console.error('MongoDB connection error:', err));
+  .catch(err => console.error("MongoDB connection error:", err));
 
 const { Schema } = mongoose;
 
@@ -44,7 +44,7 @@ const UserSchema = new Schema({
 const EssaySchema = new Schema({
   author: {
     type: Schema.Types.ObjectId,
-    ref: 'User',
+    ref: "User",
     required: true
   },
   title: {
@@ -62,12 +62,12 @@ const EssaySchema = new Schema({
   }],
   visibility: {
     type: String,
-    enum: ['public', 'private'],
-    default: 'public'
+    enum: ["public", "private"],
+    default: "public"
   },
   allowedViewers: [{
     type: Schema.Types.ObjectId,
-    ref: 'User'
+    ref: "User"
   }],
   avgRating: {
     type: Number,
@@ -81,12 +81,12 @@ const EssaySchema = new Schema({
 const ReviewSchema = new Schema({
   essay: {
     type: Schema.Types.ObjectId,
-    ref: 'Essay',
+    ref: "Essay",
     required: true
   },
   reviewer: {
     type: Schema.Types.ObjectId,
-    ref: 'User',
+    ref: "User",
     required: true
   },
   rating: {
@@ -102,9 +102,9 @@ const ReviewSchema = new Schema({
 }, { timestamps: true });
 
 // MODEL EXPORTS
-export const User = mongoose.model('User', UserSchema);
-export const Essay = mongoose.model('Essay', EssaySchema);
-export const Review = mongoose.model('Review', ReviewSchema);
+export const User = mongoose.model("User", UserSchema);
+export const Essay = mongoose.model("Essay", EssaySchema);
+export const Review = mongoose.model("Review", ReviewSchema);
 
 // Utility to close connection
 export function closeDB() {
