@@ -1,28 +1,19 @@
-{{! Signup Page – EssayRev }}
-
-<h1>Sign Up</h1>
-
-{{#if error}}
-  <p style="color: red;">{{error}}</p>
-{{/if}}
-
-<form method="POST" action="/signup">
-  <div>
-    <label for="username">Username:</label>
-    <input name="username" id="username" required>
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Sign Up</title>
+  <link rel="stylesheet" href="/styles/auth.css">
+</head>
+<body>
+  <div class="container">
+    <header>Sign Up</header>
+    <form method="POST" action="/signup">
+      <input type="text" name="username" placeholder="Username" required>
+      <input type="email" name="email" placeholder="Email" required>
+      <input type="password" name="password" placeholder="Password" required>
+      <button type="submit">Register</button>
+    </form>
+    <p>Already have an account? <a href="/signin">Sign in</a></p>
   </div>
-
-  <div>
-    <label for="email">Email:</label>
-    <input name="email" id="email" type="email" required>
-  </div>
-
-  <div>
-    <label for="password">Password:</label>
-    <input name="password" id="password" type="password" required>
-  </div>
-
-  <button type="submit">Register</button>
-</form>
-
-<p>Already have an account? <a href="/login">Log in here</a>.</p>
+</body>
+</html>
