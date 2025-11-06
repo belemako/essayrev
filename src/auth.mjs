@@ -87,7 +87,7 @@ router.post('/signin', async (req, res) => {
 
     // For now, simply render homepage with user info (session can be added later)
     console.log(`✅ ${username} successfully signed in`);
-    res.render('homepage', { user });
+    res.render('dashboard', { user });
   } catch (error) {
     console.error('Error during signin:', error);
     res.status(500).send('Internal Server Error');

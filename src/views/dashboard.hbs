@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>EssayRev | Dashboard</title>
+  <link rel="stylesheet" href="/styles/dashboard.css">
+  <script defer src="/scripts/dashboard.js"></script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <h1>Home</h1>
+    <a href="/logout" class="user-menu">Logout ({{user.username}})</a>
+  </header>
+
+  <!-- Navigation Bar -->
+  <nav>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/essays/my">My Essays</a>
+    <a href="/essays/shared">Shared</a>
+    <a href="/essays/public">Public</a>
+    <a href="/essays/add">Add Essay</a>
+  </nav>
+
+  <!-- Dashboard Summary -->
+  <section class="dashboard">
+    <div class="stats">
+      <div class="card">
+        <h3>My Essays</h3>
+        <p><strong id="my-essays-count">—</strong> essays</p>
+      </div>
+
+      <div class="card">
+        <h3>Shared</h3>
+        <p><strong id="shared-essays-count">—</strong> essays</p>
+      </div>
+
+      <div class="card">
+        <h3>Public</h3>
+        <p><strong id="public-essays-count">—</strong> essays</p>
+      </div>
+    </div>
+
+    <!-- Recent Activities -->
+    <div class="recent-activities">
+      <h2>Recent Activities</h2>
+      <div class="activity-box" id="recent-activities">
+        <p>Loading recent activities...</p>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>
