@@ -5,7 +5,7 @@ import hbs from 'hbs';
 import path from 'path'
 import { fileURLToPath } from 'url';
 import authRouter from './auth.mjs';
-import { use } from 'react';
+
 
 
 const app = express();
@@ -31,6 +31,11 @@ app.get('/signin', (req, res) => {
 
 app.use('/', authRouter);
 
+app.get('/dashboard', (req, res) => {
+  // For now, simulate a logged-in user
+  const user = { username: 'belemako' }; // TODO: replace with session later
+  res.render('dashboard', { user });
+});
 
 
 

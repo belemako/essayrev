@@ -1,20 +1,22 @@
 {
   "name": "final-project-belemako",
   "version": "1.0.0",
-  "description": "Overview",
-  "main": "index.js",
+  "description": "EssayRev - A web app for essay sharing and review",
+  "type": "module",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
-  "author": "",
+  "author": "Belema J. Debela",
   "license": "ISC",
   "dependencies": {
     "bcrypt": "^6.0.0",
-    "bcryptjs": "^3.0.3",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
     "hbs": "^4.2.0",
     "mongoose": "^8.19.3"
+  },
+  "engines": {
+    "node": ">=18.x"
   }
 }
