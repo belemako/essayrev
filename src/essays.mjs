@@ -55,4 +55,46 @@ router.get("/dashboard", async (req, res) => {
   });
 });
 
+
+router.get("/essays/my", async (req, res) => {
+  const user = res.locals.user;
+  if (!user) return res.redirect("/signin");
+
+  const essays = await Essay.find({ author: user._id }).sort({ createdAt: -1 });
+  res.render("my-essays", { essays, user });
+});
+
+
+router.post("/essays/delete/:id", async (req, res) => {
+  const user = res.locals.user;
+  if (!user) return res.redirect("/signin");
+
+  await Essay.deleteOne({ _id: req.params.id, author: user._id });
+  res.redirect("/essays/my");
+});
+
+
+router.get("/essays/edit/:id", async (req, res) => {
+  const user = res.locals.user;
+  if (!user) return res.redirect("/signin");
+
+  const essay = await Essay.findOne({ _id: req.params.id, author: user._id });
+  if (!essay) return res.status(404).send("Essay not found.");
+  res.render("edit-essay", { essay });
+});
+
+
+router.post("/essays/edit/:id", async (req, res) => {
+  const user = res.locals.user;
+  if (!user) return res.redirect("/signin");
+
+  const { title, content } = req.body;
+  await Essay.updateOne(
+    { _id: req.params.id, author: user._id },
+    { title, content }
+  );
+  res.redirect("/essays/my");
+});
+
+
 export default router;

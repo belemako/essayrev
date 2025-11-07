@@ -1,7 +1,7 @@
 // src/auth.mjs
 import express from "express";
 import bcrypt from "bcrypt";
-import { User } from "./db.mjs";
+import { User, Essay } from "./db.mjs";
 
 const router = express.Router();
 
@@ -58,38 +58,53 @@ router.get("/logout", (req, res) => {
 
 
 
+router.get("/signin", (req, res) => {
+  res.render("signin");
+});
+
 router.post("/signin", async (req, res) => {
   const { username, password } = req.body;
 
   try {
-    // Find the user
+    // Find user
     const user = await User.findOne({ username });
     if (!user) {
       return res.status(400).send("User not found.");
     }
 
-    // Compare entered password with stored hash
+    // Validate password
     const validPassword = await bcrypt.compare(password, user.passwordHash);
     if (!validPassword) {
       return res.status(401).send("Incorrect password.");
     }
 
-    // For now, simply render homepage with user info (session can be added later)
-    console.log(`✅ ${username} successfully signed in`);
-    // ✅ Store the user in session
+    // ✅ Save logged-in user to session
     req.session.user = {
       _id: user._id,
       username: user.username,
-      email: user.email
+      email: user.email,
     };
 
-    res.render("dashboard", { user });
-    
+    console.log(`✅ ${username} successfully signed in`);
+
+    // ✅ Fetch this user's essays
+    const essays = await Essay.find({ author: user._id });
+    const essayCount = essays.length;
+
+    // ✅ Render dashboard with essay stats
+    res.render("dashboard", {
+      user,
+      essayCount,
+      essays,
+      recentActivity:
+        essayCount > 0
+          ? `You have ${essayCount} essay${essayCount > 1 ? "s" : ""}.`
+          : "No essays yet. Try adding one!",
+    });
   } catch (error) {
     console.error("Error during signin:", error);
     res.status(500).send("Internal Server Error");
   }
-
 });
 
 

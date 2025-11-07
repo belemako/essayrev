@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Edit Essay | EssayRev</title>
+  <link rel="stylesheet" href="/styles/dashboard.css">
+</head>
+<body>
+  <header>
+    <h1>Edit Essay</h1>
+    <a href="/essays/my" class="user-menu">← Back to My Essays</a>
+  </header>
+
+  <section class="dashboard">
+    <div class="activity-box">
+      <form action="/essays/edit/{{essay._id}}" method="POST">
+        <input type="text" name="title" value="{{essay.title}}" required>
+        <textarea name="content" rows="6" required>{{essay.content}}</textarea>
+        <button type="submit">Save Changes</button>
+      </form>
+    </div>
+  </section>
+</body>
+</html>
