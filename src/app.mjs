@@ -1,61 +1,62 @@
-import "./config.mjs";
-import "./db.mjs";
 import express from "express";
-import hbs from "hbs";
-import session from "express-session";
 import path from "path";
 import { fileURLToPath } from "url";
+import session from "express-session";
+import MongoStore from "connect-mongo";
+import hbs from "hbs";
+
+import "./config.mjs";
+import "./db.mjs";
+
 import authRouter from "./auth.mjs";
-import essaysRouter from './essays.mjs';
-
-
+import essaysRouter from "./essays.mjs";
 
 const app = express();
-
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-app.use(session({
-  secret: process.env.SESSION_SECRET || "essayrev-secret",
-  resave: false,
-  saveUninitialized: false
-}));
 
 app.set("views", path.join(__dirname, "views"));
-
 app.set("view engine", "hbs");
 
-// Register helper
-hbs.registerHelper("gt", function (a, b) {
-  return a > b;
-});
+hbs.registerHelper("gt", (a, b) => a > b);
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "public")));
+
 app.use((req, res, next) => {
-  res.locals.user = req.session.user;
+  res.setHeader("Cache-Control", "no-store");
   next();
 });
 
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET || "essayrev-secret",
+    resave: false,
+    saveUninitialized: false,
+    store: MongoStore.create({
+      mongoUrl: process.env.DSN,
+      ttl: 14 * 24 * 60 * 60,
+    }),
+    cookie: {
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      sameSite: "lax",
+    },
+  })
+);
 
-app.get("/", (req, res) => {
-    res.render("homepage", {user: null });
-});
-
-
-app.get("/signin", (req, res) => {
-    res.render("signin");
+app.use((req, res, next) => {
+  res.locals.user = req.session.user || null;
+  next();
 });
 
 app.use("/", authRouter);
 app.use("/", essaysRouter);
 
-app.get("/dashboard", (req, res) => {
-  // For now, simulate a logged-in user
-//   const user = { username: "belemako" }; // TODO: replace with session later
-  res.render("dashboard");
+app.get("/", (req, res) => {
+  res.render("homepage", { user: req.session.user });
 });
 
-
-
-
-app.listen(process.env.PORT ?? 3000);
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`✅ EssayRev running on port ${PORT}`);
+});
