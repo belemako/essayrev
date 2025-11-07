@@ -1,0 +1,36 @@
+{{!-- src/views/my-essays.hbs --}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Essays | EssayRev</title>
+  <link rel="stylesheet" href="/styles/dashboard.css">
+</head>
+<body>
+  <header>
+    <h1>My Essays</h1>
+    <a href="/dashboard" class="user-menu">← Back to Dashboard</a>
+  </header>
+
+  <section class="dashboard">
+    {{#if essays.length}}
+      {{#each essays}}
+        <div class="activity-box" style="margin-bottom:20px;">
+          <h3>{{this.title}}</h3>
+          <p>{{this.content}}</p>
+          <div style="margin-top:10px;">
+            <form action="/essays/edit/{{this._id}}" method="GET" style="display:inline;">
+              <button type="submit">Edit</button>
+            </form>
+            <form action="/essays/delete/{{this._id}}" method="POST" style="display:inline;">
+              <button type="submit" style="background-color:#dc3545;">Delete</button>
+            </form>
+          </div>
+        </div>
+      {{/each}}
+    {{else}}
+      <p>You haven’t written any essays yet. <a href="/essays/add">Add one!</a></p>
+    {{/if}}
+  </section>
+</body>
+</html>
