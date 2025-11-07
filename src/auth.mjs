@@ -5,18 +5,12 @@ import { User } from "./db.mjs";
 
 const router = express.Router();
 
-/**
- * GET /signup
- * Renders the signup page
- */
+
 router.get("/signup", (req, res) => {
   res.render("signup");
 });
 
-/**
- * POST /signup
- * Registers a new user
- */
+
 router.post("/signup", async (req, res) => {
   const { username, email, password } = req.body;
 
@@ -51,24 +45,19 @@ router.post("/signup", async (req, res) => {
   }
 });
 
-/**
- * GET /signin
- * Renders the signin page
- */
+
 router.get("/signin", (req, res) => {
   res.render("signin");
 });
 
-// Simple logout (no session yet)
+
 router.get("/logout", (req, res) => {
   console.log("User clicked logout");
   res.redirect("/");
 });
 
-/**
- * POST /signin
- * Authenticates an existing user
- */
+
+
 router.post("/signin", async (req, res) => {
   const { username, password } = req.body;
 
@@ -87,11 +76,23 @@ router.post("/signin", async (req, res) => {
 
     // For now, simply render homepage with user info (session can be added later)
     console.log(`✅ ${username} successfully signed in`);
+    // ✅ Store the user in session
+    req.session.user = {
+      _id: user._id,
+      username: user.username,
+      email: user.email
+    };
+
     res.render("dashboard", { user });
+    
   } catch (error) {
     console.error("Error during signin:", error);
     res.status(500).send("Internal Server Error");
   }
+
 });
+
+
+
 
 export default router;
