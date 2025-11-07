@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Essay | EssayRev</title>
+  <link rel="stylesheet" href="/styles/dashboard.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <h1>Add New Essay</h1>
+    <a href="/dashboard" class="user-menu">← Back to Dashboard</a>
+  </header>
+
+  <!-- Add Essay Form -->
+  <section class="dashboard">
+    <div class="recent-activities">
+      <h2>Write and Submit Your Essay</h2>
+
+      {{#if message}}
+        <p style="color: green; font-weight: bold;">{{message}}</p>
+      {{/if}}
+
+      <div class="activity-box">
+        <form action="/add-essay" method="POST">
+          <input type="text" name="title" placeholder="Essay Title" required>
+          <textarea name="content" rows="6" placeholder="Write your essay here..." required></textarea>
+          <button type="submit">Submit Essay</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

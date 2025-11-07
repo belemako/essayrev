@@ -9,7 +9,7 @@
 
   <!-- Header -->
   <header>
-    <h1>Home</h1>
+    <h1>Dashboard</h1>
     <a href="/logout" class="user-menu">Logout ({{user.username}})</a>
   </header>
 
@@ -25,19 +25,30 @@
   <!-- Dashboard Summary -->
   <section class="dashboard">
     <div class="stats">
+
+      <!-- My Essays -->
       <div class="card">
         <h3>My Essays</h3>
-        <p><strong id="my-essays-count">—</strong> essays</p>
+        <p>
+          <strong id="my-essays-count">{{essayCount}}</strong>
+          {{#if essayCount}}
+            {{#if (gt essayCount 1)}}essays{{else}}essay{{/if}}
+          {{else}}
+            essays
+          {{/if}}
+        </p>
       </div>
 
+      <!-- Shared -->
       <div class="card">
         <h3>Shared</h3>
-        <p><strong id="shared-essays-count">—</strong> essays</p>
+        <p><strong id="shared-essays-count">{{sharedCount}}</strong> essays</p>
       </div>
 
+      <!-- Public -->
       <div class="card">
         <h3>Public</h3>
-        <p><strong id="public-essays-count">—</strong> essays</p>
+        <p><strong id="public-essays-count">{{publicCount}}</strong> essays</p>
       </div>
     </div>
 
@@ -45,7 +56,11 @@
     <div class="recent-activities">
       <h2>Recent Activities</h2>
       <div class="activity-box" id="recent-activities">
-        <p>Loading recent activities...</p>
+        {{#if recentActivity}}
+          <p>{{recentActivity}}</p>
+        {{else}}
+          <p>No recent activities yet.</p>
+        {{/if}}
       </div>
     </div>
   </section>
