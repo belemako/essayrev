@@ -16,7 +16,7 @@ npm start
 ```
 URL for Form
 
-🔗 EssayRev Web App – Deployed on Render
+[🔗 EssayRev Web App – Deployed on Render](https://final-project-belemako-2-xpxm.onrender.com)
 
 URL for Form Result
 
@@ -28,6 +28,7 @@ The app currently includes two working forms:
 ✏️ Add Essay — allows a signed-in user to create a new essay (linked to their username).
 
 ❌ Delete Essay — allows a user to remove an essay from their collection.
+🛠️ Edit Essay — lets a user update the title or content of an existing essay.
 
 Both forms modify data in MongoDB, and the updates are reflected immediately in the dashboard.
 
