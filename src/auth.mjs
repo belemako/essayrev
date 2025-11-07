@@ -50,12 +50,16 @@ router.get("/signin", (req, res) => {
   res.render("signin");
 });
 
-
 router.get("/logout", (req, res) => {
-  console.log("User clicked logout");
-  res.redirect("/");
+  req.session.destroy((err) => {
+    if (err) {
+      console.error("Error destroying session:", err);
+      return res.status(500).send("Error logging out.");
+    }
+    res.clearCookie("connect.sid");
+    res.redirect("/");
+  });
 });
-
 
 
 router.get("/signin", (req, res) => {

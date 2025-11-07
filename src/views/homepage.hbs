@@ -1,4 +1,3 @@
-{{!-- src/views/homepage.hbs --}}
 <!DOCTYPE html>
 <html>
 <head>
@@ -10,8 +9,7 @@
     <header>Home</header>
 
     {{#if user}}
-      <p>Welcome, {{user.username}}!</p>
-      <a href="/logout" class="button">Logout</a>
+      <p>Hello, {{user.username}}! <a href="/logout">Logout</a></p>
     {{else}}
       <a href="/signin" class="button">Sign in</a>
       <a href="/signup" class="button">Sign up</a>
