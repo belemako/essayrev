@@ -49,12 +49,13 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use("/", authRouter);
-app.use("/", essaysRouter);
-
 app.get("/", (req, res) => {
   res.render("homepage", { user: req.session.user });
 });
+app.use("/", authRouter);
+app.use("/", essaysRouter);
+
+
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
