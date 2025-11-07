@@ -1,13 +1,11 @@
 # Milestone 02
 
 ## Repository Link
----
 [https://github.com/nyu-csci-ua-0467-001-002-fall-2025/final-project-belemako](https://github.com/nyu-csci-ua-0467-001-002-fall-2025/final-project-belemako)
 
 ---
 
 ## Special Instructions for Using Form (or Login Details if Auth Is Part of Project)
----
 No special instructions required.  
 The app’s homepage and authentication system are publicly accessible.
 
@@ -16,56 +14,30 @@ To run locally:
 npm install
 npm start
 ```
-
-To view the deployed app:
-https://final-project-belemako-h0ff.onrender.com
-
-
 URL for Form
 
-https://final-project-belemako-h0ff.onrender.com
+🔗 EssayRev Web App – Deployed on Render
 
 URL for Form Result
 
-The form (login/signup) redirects users to the Dashboard page:
-https://final-project-belemako-h0ff.onrender.com/dashboard
+After signing in, the form redirects users to their personal dashboard:
+📄 Dashboard Page
 
-URL to GitHub That Shows Line(s) of Code Where Research Topic(s) Are Used / Implemented
-🧩 ESLint Integration
+The app currently includes two working forms:
 
-File: eslint.config.js
+✏️ Add Essay — allows a signed-in user to create a new essay (linked to their username).
 
-Configures ESLint using the new flat config format (v9).
+❌ Delete Essay — allows a user to remove an essay from their collection.
 
-Defines linting rules for Node + browser environments.
+Both forms modify data in MongoDB, and the updates are reflected immediately in the dashboard.
 
-Uses "semi", "quotes", and "no-unused-vars" rules for consistent syntax.
+URL to GitHub Code Showing Research Topic Implementation
 
-Imports globals from globals and recommended settings from @eslint/js.
+Research Topic: ESLint + Vite Integration (2 pts)
 
-⚡ Vite Integration
+🔗 View ESLint Configuration (eslint.config.js)
 
-File: vite.config.js
-
-Configures Vite to manage frontend static assets.
-
-Sets root directory to src/public/.
-
-Configures dev server on port 5173.
-
-Builds optimized static files to /dist for production.
-
-📜 Package Scripts
-
-File: package.json
-
-Adds new scripts for Vite and ESLint integration:
-
-"lint" — runs ESLint checks across .mjs files.
-
-"lint:fix" — automatically fixes simple formatting issues.
-
-"dev" and "build" — handle Vite development and production builds.
+🔗 View Vite Config (vite.config.js)
 
 References
 
@@ -73,13 +45,13 @@ ESLint Flat Config (v9) Documentation
 
 Vite Official Guide
 
+Summary
 
-### Summary
+This milestone demonstrates:
 
-This milestone implements the ESLint + Vite Integration (2 points) research topic.
+✅ ESLint Integration — ensures consistent and error-free code style across backend and frontend.
 
-ESLint enforces consistent and error-free code style across the backend and frontend.
+⚡ Vite Integration — streamlines frontend development and asset optimization.
 
-Vite streamlines frontend development and asset optimization.
+✍️ Functional Forms — working Add/Delete Essay forms that modify MongoDB data and reflect changes in real time.
 
-Together, these tools improve maintainability, performance, and developer workflow in the EssayRev web app.
