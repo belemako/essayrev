@@ -43,23 +43,49 @@ router.post("/add-essay", async (req, res) => {
 
 
 
-
 router.get("/dashboard", async (req, res) => {
-  const user = res.locals.user;
-  if (!user) return res.redirect("/signin");
+  try {
+    if (!req.session.user) {
+      return res.redirect("/signin");
+    }
 
-  const essays = await Essay.find({ author: user._id });
-  const essayCount = essays.length;
+    const userId = req.session.user._id;
 
-  res.render("dashboard", {
-    user,
-    essays,
-    essayCount,
-    recentActivity: essayCount > 0
-      ? `You have ${essayCount} essay${essayCount > 1 ? "s" : ""}.`
-      : "No essays yet. Try adding one!",
-  });
+    // ✅ Count essays by visibility
+    const myEssaysCount = await Essay.countDocuments({ author: userId });
+    const sharedEssaysCount = await Essay.countDocuments({
+      author: userId,
+      visibility: "shared",
+    });
+    const publicEssaysCount = await Essay.countDocuments({
+      author: userId,
+      visibility: "public",
+    });
+
+    // ✅ Build a readable “recent activity” message
+    const lastEssay = await Essay.findOne({ author: userId })
+      .sort({ updatedAt: -1 })
+      .select("title visibility updatedAt");
+
+    let recentActivity = null;
+    if (lastEssay) {
+      recentActivity = `Last updated "${lastEssay.title}" (${lastEssay.visibility})`;
+    }
+
+    res.render("dashboard", {
+      user: req.session.user,
+      myEssaysCount,
+      sharedEssaysCount,
+      publicEssaysCount,
+      recentActivity,
+    });
+  } catch (err) {
+    console.error("Error loading dashboard:", err);
+    res.status(500).send("Error loading dashboard");
+  }
 });
+
+
 
 
 router.get("/essays/my", async (req, res) => {
@@ -124,42 +150,56 @@ router.get("/essays/share/:id", async (req, res) => {
 // Handle share submission
 router.post("/essays/share", async (req, res) => {
   try {
-    if (!req.session.user) return res.redirect("/signin");
-
     const { essayId, visibility, users } = req.body;
-    const essay = await Essay.findById(essayId);
+    const currentUser = req.session.user;
 
-    if (!essay) return res.status(404).send("Essay not found");
-
-    if (essay.author.toString() !== req.session.user._id.toString()) {
-      return res.status(403).send("Unauthorized");
+    if (!currentUser) {
+      return res.redirect("/signin");
     }
 
+    // ✅ Only the author can update visibility of their essay
+    const essay = await Essay.findOne({ _id: essayId, author: currentUser._id });
+    if (!essay) {
+      return res.status(403).send("You can only share your own essays.");
+    }
+
+    // ✅ Handle visibility
     if (visibility === "public") {
       essay.visibility = "public";
-      essay.allowedViewers = [];
-    } else if (visibility === "shared") {
-      const usernames = users.split(",").map(u => u.trim()).filter(Boolean);
-      const allowed = await User.find({ username: { $in: usernames } });
-      essay.visibility = "private";
-      essay.allowedViewers = allowed.map(u => u._id);
-    } else {
+      essay.allowedViewers = []; // no specific viewers
+    } 
+    else if (visibility === "shared") {
+      essay.visibility = "shared";
+
+      if (users && users.trim() !== "") {
+        // Convert comma-separated usernames into array
+        const usernames = users.split(",").map((u) => u.trim());
+
+        // Fetch corresponding User IDs
+        const sharedUsers = await User.find({ username: { $in: usernames } });
+
+        essay.allowedViewers = sharedUsers.map((u) => u._id);
+      }
+    } 
+    else {
       essay.visibility = "private";
       essay.allowedViewers = [];
     }
 
     await essay.save();
 
-    res.render("share", {
-      message: `Essay "${essay.title}" shared successfully!`,
-      essays: await Essay.find({ author: req.session.user._id }),
-      user: req.session.user,
-    });
+    console.log(
+      `✅ Essay "${essay.title}" set to ${essay.visibility} by ${currentUser.username}`
+    );
+
+    // ✅ Redirect user back to dashboard after sharing
+    res.redirect("/dashboard");
   } catch (err) {
     console.error("Error sharing essay:", err);
-    res.status(500).send("Error sharing essay.");
+    res.status(500).send("Error sharing essay");
   }
 });
+
 
 //Shared essays — visible only if user is in allowedViewers
 router.get("/essays/shared", async (req, res) => {
@@ -168,7 +208,7 @@ router.get("/essays/shared", async (req, res) => {
 
     const essays = await Essay.find({
       allowedViewers: req.session.user._id,
-      visibility: "private",
+      visibility: "shared",
     }).populate("author", "username");
 
     res.render("shared-essays", { user: req.session.user, essays });

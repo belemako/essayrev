@@ -27,31 +27,23 @@
   <section class="dashboard">
     <div class="stats">
 
-      <!-- My Essays -->
-      <div class="card">
-        <h3># My Essays</h3>
-        <p>
-          <strong id="my-essays-count">{{essayCount}}</strong>
-          {{#if essayCount}}
-            {{#if (gt essayCount 1)}}essays{{else}}essay{{/if}}
-          {{else}}
-            essays
-          {{/if}}
-        </p>
-      </div>
+    <!-- My Essays -->
+<div class="card">
+  <h3># My Essays</h3>
+  <p><strong>{{myEssaysCount}}</strong> essays</p>
+</div>
 
-      <!-- Shared -->
-      <div class="card">
-        <h3># Shared</h3>
-        <p><strong id="shared-essays-count">{{sharedCount}}</strong> essays</p>
-      </div>
+<!-- Shared -->
+<div class="card">
+  <h3># Shared</h3>
+  <p><strong>{{sharedEssaysCount}}</strong> essays</p>
+</div>
 
-      <!-- Public -->
-      <div class="card">
-        <h3># Public</h3>
-        <p><strong id="public-essays-count">{{publicCount}}</strong> essays</p>
-      </div>
-    </div>
+<!-- Public -->
+<div class="card">
+  <h3># Public</h3>
+  <p><strong>{{publicEssaysCount}}</strong> essays</p>
+</div>
 
     <!-- Recent Activities -->
     <div class="recent-activities">
