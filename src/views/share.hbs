@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Share Essay | EssayRev</title>
+  <link rel="stylesheet" href="/styles/dashboard.css">
+  <style>
+    .share-container {
+      max-width: 600px;
+      margin: 50px auto;
+      background: #fff;
+      padding: 25px;
+      border: 2px solid #007bff;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+    .share-container h2 {
+      color: #007bff;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      display: block;
+      width: 100%;
+      margin-top: 20px;
+      background-color: #007bff;
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    .message {
+      margin-top: 15px;
+      text-align: center;
+      color: green;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Share Essay</h1>
+    <a href="/essays/my" class="user-menu">← Back to My Essays</a>
+  </header>
+
+  <div class="share-container">
+    <h2>Share “{{essays.[0].title}}”</h2>
+
+    {{#if message}}
+      <p class="message">{{message}}</p>
+    {{/if}}
+
+    <form action="/essays/share" method="POST">
+      <input type="hidden" name="essayId" value="{{essays.[0]._id}}">
+
+      <label for="visibility">Visibility</label>
+      <select id="visibility" name="visibility" required>
+        <option value="private">Private (only you)</option>
+        <option value="shared">Shared with specific users</option>
+        <option value="public">Public (everyone)</option>
+      </select>
+
+      <label for="users">Share with (if Shared selected)</label>
+      <input
+        type="text"
+        id="users"
+        name="users"
+        placeholder="Enter usernames separated by commas (e.g. alice,bob)"
+      />
+
+      <button type="submit">Share Essay</button>
+    </form>
+  </div>
+</body>
+</html>

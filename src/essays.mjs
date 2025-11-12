@@ -1,6 +1,6 @@
 // src/essays.mjs
 import express from "express";
-import { Essay} from "./db.mjs";
+import {User, Essay} from "./db.mjs";
 
 const router = express.Router();
 
@@ -96,5 +96,63 @@ router.post("/essays/edit/:id", async (req, res) => {
   res.redirect("/essays/my");
 });
 
+router.get("/essays/share/:id", async (req, res) => {
+  try {
+    if (!req.session.user) return res.redirect("/signin");
+
+    const essay = await Essay.findOne({
+      _id: req.params.id,
+      author: req.session.user._id,
+    });
+
+    if (!essay) return res.status(404).send("Essay not found or unauthorized");
+
+    res.render("share", { user: req.session.user, essays: [essay] });
+  } catch (err) {
+    console.error("Error loading share form:", err);
+    res.status(500).send("Error loading share form");
+  }
+});
+
+
+// Handle share submission
+router.post("/essays/share", async (req, res) => {
+  try {
+    if (!req.session.user) return res.redirect("/signin");
+
+    const { essayId, visibility, users } = req.body;
+    const essay = await Essay.findById(essayId);
+
+    if (!essay) return res.status(404).send("Essay not found");
+
+    if (essay.author.toString() !== req.session.user._id.toString()) {
+      return res.status(403).send("Unauthorized");
+    }
+
+    if (visibility === "public") {
+      essay.visibility = "public";
+      essay.allowedViewers = [];
+    } else if (visibility === "shared") {
+      const usernames = users.split(",").map(u => u.trim()).filter(Boolean);
+      const allowed = await User.find({ username: { $in: usernames } });
+      essay.visibility = "private";
+      essay.allowedViewers = allowed.map(u => u._id);
+    } else {
+      essay.visibility = "private";
+      essay.allowedViewers = [];
+    }
+
+    await essay.save();
+
+    res.render("share", {
+      message: `Essay "${essay.title}" shared successfully!`,
+      essays: await Essay.find({ author: req.session.user._id }),
+      user: req.session.user,
+    });
+  } catch (err) {
+    console.error("Error sharing essay:", err);
+    res.status(500).send("Error sharing essay.");
+  }
+});
 
 export default router;
