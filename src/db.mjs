@@ -63,7 +63,7 @@ const EssaySchema = new Schema({
   visibility: {
     type: String,
     enum: ["public", "private"],
-    default: "public"
+    default: "private"
   },
   allowedViewers: [{
     type: Schema.Types.ObjectId,

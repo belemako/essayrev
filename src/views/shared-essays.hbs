@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Shared Essays | EssayRev</title>
+  <link rel="stylesheet" href="/styles/dashboard.css">
+</head>
+<body>
+  <header>
+    <h1>Shared With Me</h1>
+    <a href="/dashboard" class="user-menu">← Back to Dashboard</a>
+  </header>
+
+  <section class="dashboard">
+    {{#if essays.length}}
+      {{#each essays}}
+        <div class="activity-box" style="margin-bottom:20px;">
+          <h3>{{this.title}}</h3>
+          <p>{{this.content}}</p>
+          <p><em>Shared by: {{this.author.username}}</em></p>
+        </div>
+      {{/each}}
+    {{else}}
+      <p>No essays have been shared with you yet.</p>
+    {{/if}}
+  </section>
+</body>
+</html>
