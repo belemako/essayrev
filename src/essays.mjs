@@ -13,28 +13,34 @@ router.get("/essays/add", (req, res) => {
 router.post("/add-essay", async (req, res) => {
   try {
     const { title, content } = req.body;
-    const user = res.locals.user; // now always available
 
+    // ✅ Ensure user is logged in
+    const user = req.session.user;
     if (!user) {
-      return res.redirect("/signin");
+      return res.render("signin", { error: "Please sign in first." });
     }
 
+    // ✅ Always create essays as private initially
     const essay = new Essay({
       author: user._id,
       title,
       content,
+      visibility: "private",  // enforce privacy
+      allowedViewers: []      // no viewers until shared
     });
+
     await essay.save();
 
-    res.render("add-essay", {
-      message: `Essay "${title}" added successfully!`,
-      user
-    });
+    console.log(`✅ Essay "${title}" created as private by ${user.username}`);
+
+    // ✅ Redirect to dashboard or My Essays
+    res.redirect("/essays/my");
   } catch (err) {
     console.error("Error adding essay:", err);
     res.status(500).send("Error adding essay.");
   }
 });
+
 
 
 
@@ -152,6 +158,36 @@ router.post("/essays/share", async (req, res) => {
   } catch (err) {
     console.error("Error sharing essay:", err);
     res.status(500).send("Error sharing essay.");
+  }
+});
+
+//Shared essays — visible only if user is in allowedViewers
+router.get("/essays/shared", async (req, res) => {
+  try {
+    if (!req.session.user) return res.redirect("/signin");
+
+    const essays = await Essay.find({
+      allowedViewers: req.session.user._id,
+      visibility: "private",
+    }).populate("author", "username");
+
+    res.render("shared-essays", { user: req.session.user, essays });
+  } catch (err) {
+    console.error("Error loading shared essays:", err);
+    res.status(500).send("Error loading shared essays");
+  }
+});
+
+
+// Public essays — visible to everyone
+router.get("/essays/public", async (req, res) => {
+  try {
+    const essays = await Essay.find({ visibility: "public" }).populate("author", "username");
+
+    res.render("public-essays", { user: req.session.user, essays });
+  } catch (err) {
+    console.error("Error loading public essays:", err);
+    res.status(500).send("Error loading public essays");
   }
 });
 
