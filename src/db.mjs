@@ -62,7 +62,7 @@ const EssaySchema = new Schema({
   }],
   visibility: {
     type: String,
-    enum: ["public", "private"],
+    enum: ["public", "private", "shared"],
     default: "private"
   },
   allowedViewers: [{
