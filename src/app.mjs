@@ -19,6 +19,7 @@ app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "hbs");
 
 hbs.registerHelper("gt", (a, b) => a > b);
+hbs.registerHelper("multiply", (a, b) => (Number(a) || 0) * (Number(b) || 0));
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "public")));

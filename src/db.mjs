@@ -38,8 +38,8 @@ const UserSchema = new Schema({
 
 // ESSAY SCHEMA
 // Each essay belongs to one author (User).
-// Visibility: “public” or “private”.
-// If private, includes a list of allowedViewers (User references).
+// Visibility: "public", "private" or "shared".
+// If shared, includes a list of allowedViewers with permission level.
 // avgRating is computed from related Review docs.
 const EssaySchema = new Schema({
   author: {
@@ -66,8 +66,15 @@ const EssaySchema = new Schema({
     default: "private"
   },
   allowedViewers: [{
-    type: Schema.Types.ObjectId,
-    ref: "User"
+    user: {
+      type: Schema.Types.ObjectId,
+      ref: "User"
+    },
+    permission: {
+      type: String,
+      enum: ["view", "comment", "edit"],
+      default: "view"
+    }
   }],
   avgRating: {
     type: Number,

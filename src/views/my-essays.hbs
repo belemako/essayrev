@@ -18,6 +18,20 @@
         <div class="activity-box" style="margin-bottom:20px;">
           <h3>{{this.title}}</h3>
           <p>{{this.content}}</p>
+          <div style="margin-top:10px; background:#f8f9fa; padding:10px; border-radius:6px;">
+            <strong>Comments</strong>
+            {{#if this.reviews.length}}
+              {{#each this.reviews}}
+                <div style="margin-top:6px;">
+                  <span style="font-weight:bold;">{{this.reviewer.username}}</span>
+                  {{#if this.rating}}<span style="color:#ffaa00;"> ({{this.rating}}★)</span>{{/if}}:
+                  <span>{{this.comment}}</span>
+                </div>
+              {{/each}}
+            {{else}}
+              <p style="margin-top:6px;">No comments yet.</p>
+            {{/if}}
+          </div>
           <div style="margin-top:10px;">
             <form action="/essays/edit/{{this._id}}" method="GET" style="display:inline;">
               <button type="submit">Edit</button>
