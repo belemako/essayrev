@@ -2,35 +2,56 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Add Essay | EssayRev</title>
-  <link rel="stylesheet" href="/styles/dashboard.css">
+  <title>EssayRev | Add essay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ["Playfair Display", "serif"],
+            body: ["Inter", "system-ui", "-apple-system", "Segoe UI", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
 </head>
-<body>
+<body class="min-h-screen bg-slate-900 font-body text-slate-100">
+  <div class="relative isolate overflow-hidden">
+    <div class="absolute inset-0 opacity-40" style="background-image: radial-gradient(circle at 30% 20%, rgba(14,165,233,0.5), transparent 45%), radial-gradient(circle at 80% 0%, rgba(236,72,153,0.3), transparent 40%);"></div>
 
-  <!-- Header -->
-  <header>
-    <h1>Add New Essay</h1>
-    <a href="/dashboard" class="user-menu">← Back to Dashboard</a>
-  </header>
+    <main class="relative mx-auto max-w-4xl px-6 py-16">
+      <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-[0.4em] text-white/60">Create</p>
+          <h1 class="text-4xl font-heading text-white">Add a new essay</h1>
+          <p class="text-sm text-white/70">Craft your draft, then choose how you'd like to share it.</p>
+        </div>
+        <a href="/dashboard" class="inline-flex items-center rounded-full border border-white/30 px-5 py-2 text-sm font-semibold text-white transition hover:bg-white/10">← Back to dashboard</a>
+      </header>
 
-  <!-- Add Essay Form -->
-  <section class="dashboard">
-    <div class="recent-activities">
-      <h2>Write and Submit Your Essay</h2>
+      <section class="mt-10 rounded-3xl bg-white/95 p-8 text-slate-900 shadow-2xl shadow-slate-900/40">
+        {{#if message}}
+          <div class="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{message}}</div>
+        {{/if}}
 
-      {{#if message}}
-        <p style="color: green; font-weight: bold;">{{message}}</p>
-      {{/if}}
-
-      <div class="activity-box">
-        <form action="/add-essay" method="POST">
-          <input type="text" name="title" placeholder="Essay Title" required>
-          <textarea name="content" rows="6" placeholder="Write your essay here..." required></textarea>
-          <button type="submit">Submit Essay</button>
+        <form action="/add-essay" method="POST" class="space-y-6">
+          <div>
+            <label class="text-sm font-semibold text-slate-600">Title</label>
+            <input type="text" name="title" required class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-base text-slate-900 shadow-sm focus:border-slate-500 focus:ring-2 focus:ring-slate-200" placeholder="Give your essay a memorable name" />
+          </div>
+          <div>
+            <label class="text-sm font-semibold text-slate-600">Content</label>
+            <textarea name="content" rows="8" required class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-base text-slate-900 shadow-sm focus:border-slate-500 focus:ring-2 focus:ring-slate-200" placeholder="Write your essay here..."></textarea>
+          </div>
+          <button type="submit" class="inline-flex w-full items-center justify-center rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-500 px-4 py-3 text-base font-semibold text-white shadow-lg shadow-indigo-600/40 transition hover:-translate-y-0.5">Submit essay</button>
         </form>
-      </div>
-    </div>
-  </section>
-
+      </section>
+    </main>
+  </div>
 </body>
 </html>

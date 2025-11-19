@@ -148,7 +148,9 @@ router.get("/essays/edit/:id", async (req, res) => {
     (v) => v.user.toString() === user._id.toString()
   );
   const canEdit =
-    essay.author.toString() === user._id.toString() || viewer?.permission === "edit";
+    essay.author.toString() === user._id.toString() ||
+    viewer?.permission === "edit" ||
+    (essay.visibility === "public" && essay.publicPermission === "edit");
   if (!canEdit) return res.status(403).send("Not allowed to edit this essay.");
 
   res.render("edit-essay", { essay });
@@ -167,7 +169,9 @@ router.post("/essays/edit/:id", async (req, res) => {
     (v) => v.user.toString() === user._id.toString()
   );
   const canEdit =
-    essay.author.toString() === user._id.toString() || viewer?.permission === "edit";
+    essay.author.toString() === user._id.toString() ||
+    viewer?.permission === "edit" ||
+    (essay.visibility === "public" && essay.publicPermission === "edit");
   if (!canEdit) return res.status(403).send("Not allowed to edit this essay.");
 
   essay.title = title;
@@ -214,10 +218,15 @@ router.post("/essays/share", async (req, res) => {
       return res.status(403).send("You can only share your own essays.");
     }
 
+    const safePermission = ["view", "comment", "edit"].includes(permission)
+      ? permission
+      : "view";
+
     // ✅ Handle visibility
     if (visibility === "public") {
       essay.visibility = "public";
       essay.allowedViewers = []; // no specific viewers
+      essay.publicPermission = safePermission;
     }
     else if (visibility === "shared") {
       essay.visibility = "shared";
@@ -233,19 +242,17 @@ router.post("/essays/share", async (req, res) => {
         // Fetch corresponding User IDs
         const sharedUsers = await User.find({ username: { $in: usernames } });
 
-        const safePermission = ["view", "comment", "edit"].includes(permission)
-          ? permission
-          : "view";
-
         essay.allowedViewers = sharedUsers.map((u) => ({
           user: u._id,
           permission: safePermission,
         }));
       }
+      essay.publicPermission = "view";
     }
     else {
       essay.visibility = "private";
       essay.allowedViewers = [];
+      essay.publicPermission = "view";
     }
 
     await essay.save();
@@ -334,8 +341,12 @@ router.get("/essays/public", async (req, res) => {
 
     const essaysWithReviews = essays.map((essay) => ({
       ...essay,
-      viewerPermission: req.session.user ? "comment" : null, // legacy flag
-      canComment: Boolean(req.session.user),
+      viewerPermission: essay.publicPermission,
+      canComment:
+        Boolean(req.session.user) &&
+        ["comment", "edit"].includes(essay.publicPermission),
+      canEdit:
+        Boolean(req.session.user) && essay.publicPermission === "edit",
       reviews: reviewsByEssay[essay._id.toString()] || [],
     }));
 
@@ -360,9 +371,11 @@ router.post("/essays/:id/comment", async (req, res) => {
       (v) => v.user.toString() === userId.toString()
     );
 
+    const publicPermissions = ["comment", "edit"];
     const canComment =
       essay.author.toString() === userId.toString() ||
-      essay.visibility === "public" ||
+      (essay.visibility === "public" &&
+        publicPermissions.includes(essay.publicPermission)) ||
       (essay.visibility === "shared" &&
         permissionEntry &&
         ["comment", "edit"].includes(permissionEntry.permission));

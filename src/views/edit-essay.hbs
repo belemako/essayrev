@@ -2,23 +2,52 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Edit Essay | EssayRev</title>
-  <link rel="stylesheet" href="/styles/dashboard.css">
+  <title>EssayRev | Edit essay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ["Playfair Display", "serif"],
+            body: ["Inter", "system-ui", "-apple-system", "Segoe UI", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
 </head>
-<body>
-  <header>
-    <h1>Edit Essay</h1>
-    <a href="/essays/my" class="user-menu">← Back to My Essays</a>
-  </header>
+<body class="min-h-screen bg-slate-950 font-body text-slate-100">
+  <div class="relative isolate overflow-hidden">
+    <div class="absolute inset-0 opacity-30" style="background-image: radial-gradient(circle at 20% 20%, rgba(129,140,248,0.4), transparent 45%), radial-gradient(circle at 80% 0%, rgba(16,185,129,0.3), transparent 40%);"></div>
 
-  <section class="dashboard">
-    <div class="activity-box">
-      <form action="/essays/edit/{{essay._id}}" method="POST">
-        <input type="text" name="title" value="{{essay.title}}" required>
-        <textarea name="content" rows="6" required>{{essay.content}}</textarea>
-        <button type="submit">Save Changes</button>
-      </form>
-    </div>
-  </section>
+    <main class="relative mx-auto max-w-4xl px-6 py-16">
+      <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-[0.4em] text-white/70">EssayRev</p>
+          <h1 class="text-4xl font-heading text-white">Edit essay</h1>
+          <p class="text-sm text-white/70">Refresh your draft and save changes instantly.</p>
+        </div>
+        <a href="/essays/my" class="inline-flex items-center rounded-full border border-white/30 px-5 py-2 text-sm font-semibold text-white transition hover:bg-white/10">← Back to my essays</a>
+      </header>
+
+      <section class="mt-10 rounded-3xl bg-white/95 p-8 text-slate-900 shadow-2xl shadow-indigo-900/40">
+        <form action="/essays/edit/{{essay._id}}" method="POST" class="space-y-6">
+          <div>
+            <label class="text-sm font-semibold text-slate-600">Title</label>
+            <input type="text" name="title" value="{{essay.title}}" required class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-base text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200" />
+          </div>
+          <div>
+            <label class="text-sm font-semibold text-slate-600">Content</label>
+            <textarea name="content" rows="8" required class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-base text-slate-900 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200">{{essay.content}}</textarea>
+          </div>
+          <button type="submit" class="inline-flex w-full items-center justify-center rounded-2xl bg-gradient-to-r from-indigo-600 to-emerald-500 px-4 py-3 text-base font-semibold text-white shadow-lg shadow-indigo-600/40 transition hover:-translate-y-0.5">Save changes</button>
+        </form>
+      </section>
+    </main>
+  </div>
 </body>
 </html>

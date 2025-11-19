@@ -76,6 +76,11 @@ const EssaySchema = new Schema({
       default: "view"
     }
   }],
+  publicPermission: {
+    type: String,
+    enum: ["view", "comment", "edit"],
+    default: "view"
+  },
   avgRating: {
     type: Number,
     default: 0
