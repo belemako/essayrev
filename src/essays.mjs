@@ -1,8 +1,17 @@
 // src/essays.mjs
 import express from "express";
-import {User, Essay} from "./db.mjs";
+import {User, Essay, Review} from "./db.mjs";
 
 const router = express.Router();
+
+function recordActivity(req, message) {
+  if (!req.session.activities) req.session.activities = [];
+  req.session.activities.unshift({
+    message,
+    timestamp: new Date().toLocaleString(),
+  });
+  req.session.activities = req.session.activities.slice(0, 5);
+}
 
 // Render "Add Essay" page
 router.get("/essays/add", (req, res) => {
@@ -32,6 +41,7 @@ router.post("/add-essay", async (req, res) => {
     await essay.save();
 
     console.log(`✅ Essay "${title}" created as private by ${user.username}`);
+    recordActivity(req, `Added essay "${title}"`);
 
     // ✅ Redirect to dashboard or My Essays
     res.redirect("/essays/my");
@@ -51,6 +61,10 @@ router.get("/dashboard", async (req, res) => {
 
     const userId = req.session.user._id;
 
+    const dbUser = await User.findById(userId).select("points username email");
+    const points = dbUser?.points ?? 0;
+    const pointsProgress = Math.min(100, Math.max(0, points * 2));
+
     // ✅ Count essays by visibility
     const myEssaysCount = await Essay.countDocuments({ author: userId });
     const sharedEssaysCount = await Essay.countDocuments({
@@ -62,22 +76,16 @@ router.get("/dashboard", async (req, res) => {
       visibility: "public",
     });
 
-    // ✅ Build a readable “recent activity” message
-    const lastEssay = await Essay.findOne({ author: userId })
-      .sort({ updatedAt: -1 })
-      .select("title visibility updatedAt");
-
-    let recentActivity = null;
-    if (lastEssay) {
-      recentActivity = `Last updated "${lastEssay.title}" (${lastEssay.visibility})`;
-    }
-
     res.render("dashboard", {
-      user: req.session.user,
+      user: {
+        ...req.session.user,
+        points
+      },
+      pointsProgress,
       myEssaysCount,
       sharedEssaysCount,
       publicEssaysCount,
-      recentActivity,
+      recentActivities: req.session.activities || [],
     });
   } catch (err) {
     console.error("Error loading dashboard:", err);
@@ -92,8 +100,30 @@ router.get("/essays/my", async (req, res) => {
   const user = res.locals.user;
   if (!user) return res.redirect("/signin");
 
-  const essays = await Essay.find({ author: user._id }).sort({ createdAt: -1 });
-  res.render("my-essays", { essays, user });
+  const essays = await Essay.find({ author: user._id })
+    .sort({ createdAt: -1 })
+    .lean();
+
+  const essayIds = essays.map((essay) => essay._id);
+  const reviews = essayIds.length
+    ? await Review.find({ essay: { $in: essayIds } })
+        .populate("reviewer", "username")
+        .lean()
+    : [];
+
+  const reviewsByEssay = reviews.reduce((acc, review) => {
+    const key = review.essay.toString();
+    acc[key] = acc[key] || [];
+    acc[key].push(review);
+    return acc;
+  }, {});
+
+  const essaysWithReviews = essays.map((essay) => ({
+    ...essay,
+    reviews: reviewsByEssay[essay._id.toString()] || []
+  }));
+
+  res.render("my-essays", { essays: essaysWithReviews, user });
 });
 
 
@@ -102,6 +132,7 @@ router.post("/essays/delete/:id", async (req, res) => {
   if (!user) return res.redirect("/signin");
 
   await Essay.deleteOne({ _id: req.params.id, author: user._id });
+  recordActivity(req, "Deleted an essay");
   res.redirect("/essays/my");
 });
 
@@ -110,8 +141,16 @@ router.get("/essays/edit/:id", async (req, res) => {
   const user = res.locals.user;
   if (!user) return res.redirect("/signin");
 
-  const essay = await Essay.findOne({ _id: req.params.id, author: user._id });
+  const essay = await Essay.findById(req.params.id);
   if (!essay) return res.status(404).send("Essay not found.");
+
+  const viewer = essay.allowedViewers.find(
+    (v) => v.user.toString() === user._id.toString()
+  );
+  const canEdit =
+    essay.author.toString() === user._id.toString() || viewer?.permission === "edit";
+  if (!canEdit) return res.status(403).send("Not allowed to edit this essay.");
+
   res.render("edit-essay", { essay });
 });
 
@@ -121,10 +160,22 @@ router.post("/essays/edit/:id", async (req, res) => {
   if (!user) return res.redirect("/signin");
 
   const { title, content } = req.body;
-  await Essay.updateOne(
-    { _id: req.params.id, author: user._id },
-    { title, content }
+  const essay = await Essay.findById(req.params.id);
+  if (!essay) return res.status(404).send("Essay not found.");
+
+  const viewer = essay.allowedViewers.find(
+    (v) => v.user.toString() === user._id.toString()
   );
+  const canEdit =
+    essay.author.toString() === user._id.toString() || viewer?.permission === "edit";
+  if (!canEdit) return res.status(403).send("Not allowed to edit this essay.");
+
+  essay.title = title;
+  essay.content = content;
+  // essay.points = essay.points || 0; // retain existing points
+  // essay.points += 1; // increase points for editing
+  await essay.save();
+  recordActivity(req, `Edited essay "${essay.title}"`);
   res.redirect("/essays/my");
 });
 
@@ -150,7 +201,7 @@ router.get("/essays/share/:id", async (req, res) => {
 // Handle share submission
 router.post("/essays/share", async (req, res) => {
   try {
-    const { essayId, visibility, users } = req.body;
+    const { essayId, visibility, users, permission } = req.body;
     const currentUser = req.session.user;
 
     if (!currentUser) {
@@ -167,20 +218,31 @@ router.post("/essays/share", async (req, res) => {
     if (visibility === "public") {
       essay.visibility = "public";
       essay.allowedViewers = []; // no specific viewers
-    } 
+    }
     else if (visibility === "shared") {
       essay.visibility = "shared";
+      essay.allowedViewers = [];
 
       if (users && users.trim() !== "") {
         // Convert comma-separated usernames into array
-        const usernames = users.split(",").map((u) => u.trim());
+        const usernames = users
+          .split(",")
+          .map((u) => u.trim())
+          .filter(Boolean);
 
         // Fetch corresponding User IDs
         const sharedUsers = await User.find({ username: { $in: usernames } });
 
-        essay.allowedViewers = sharedUsers.map((u) => u._id);
+        const safePermission = ["view", "comment", "edit"].includes(permission)
+          ? permission
+          : "view";
+
+        essay.allowedViewers = sharedUsers.map((u) => ({
+          user: u._id,
+          permission: safePermission,
+        }));
       }
-    } 
+    }
     else {
       essay.visibility = "private";
       essay.allowedViewers = [];
@@ -191,6 +253,7 @@ router.post("/essays/share", async (req, res) => {
     console.log(
       `✅ Essay "${essay.title}" set to ${essay.visibility} by ${currentUser.username}`
     );
+    recordActivity(req, `Updated sharing for "${essay.title}" (${essay.visibility})`);
 
     // ✅ Redirect user back to dashboard after sharing
     res.redirect("/dashboard");
@@ -207,11 +270,40 @@ router.get("/essays/shared", async (req, res) => {
     if (!req.session.user) return res.redirect("/signin");
 
     const essays = await Essay.find({
-      allowedViewers: req.session.user._id,
+      "allowedViewers.user": req.session.user._id,
       visibility: "shared",
-    }).populate("author", "username");
+    })
+      .populate("author", "username")
+      .lean();
 
-    res.render("shared-essays", { user: req.session.user, essays });
+    const essayIds = essays.map((e) => e._id);
+    const reviews = essayIds.length
+      ? await Review.find({ essay: { $in: essayIds } })
+          .populate("reviewer", "username")
+          .lean()
+      : [];
+
+    const reviewsByEssay = reviews.reduce((acc, review) => {
+      const key = review.essay.toString();
+      acc[key] = acc[key] || [];
+      acc[key].push(review);
+      return acc;
+    }, {});
+
+    const essaysWithReviews = essays.map((essay) => {
+      const viewer = essay.allowedViewers.find(
+        (v) => v.user.toString() === req.session.user._id.toString()
+      );
+      return {
+        ...essay,
+        viewerPermission: viewer?.permission || null,
+        canComment: ["comment", "edit"].includes(viewer?.permission),
+        canEdit: viewer?.permission === "edit",
+        reviews: reviewsByEssay[essay._id.toString()] || [],
+      };
+    });
+
+    res.render("shared-essays", { user: req.session.user, essays: essaysWithReviews });
   } catch (err) {
     console.error("Error loading shared essays:", err);
     res.status(500).send("Error loading shared essays");
@@ -222,12 +314,81 @@ router.get("/essays/shared", async (req, res) => {
 // Public essays — visible to everyone
 router.get("/essays/public", async (req, res) => {
   try {
-    const essays = await Essay.find({ visibility: "public" }).populate("author", "username");
+    const essays = await Essay.find({ visibility: "public" })
+      .populate("author", "username")
+      .lean();
 
-    res.render("public-essays", { user: req.session.user, essays });
+    const essayIds = essays.map((e) => e._id);
+    const reviews = essayIds.length
+      ? await Review.find({ essay: { $in: essayIds } })
+          .populate("reviewer", "username")
+          .lean()
+      : [];
+
+    const reviewsByEssay = reviews.reduce((acc, review) => {
+      const key = review.essay.toString();
+      acc[key] = acc[key] || [];
+      acc[key].push(review);
+      return acc;
+    }, {});
+
+    const essaysWithReviews = essays.map((essay) => ({
+      ...essay,
+      viewerPermission: req.session.user ? "comment" : null, // legacy flag
+      canComment: Boolean(req.session.user),
+      reviews: reviewsByEssay[essay._id.toString()] || [],
+    }));
+
+    res.render("public-essays", { user: req.session.user, essays: essaysWithReviews });
   } catch (err) {
     console.error("Error loading public essays:", err);
     res.status(500).send("Error loading public essays");
+  }
+});
+
+// Add a comment/review to an essay
+router.post("/essays/:id/comment", async (req, res) => {
+  try {
+    if (!req.session.user) return res.redirect("/signin");
+
+    const { rating, comment } = req.body;
+    const essay = await Essay.findById(req.params.id);
+    if (!essay) return res.status(404).send("Essay not found.");
+
+    const userId = req.session.user._id;
+    const permissionEntry = essay.allowedViewers?.find(
+      (v) => v.user.toString() === userId.toString()
+    );
+
+    const canComment =
+      essay.author.toString() === userId.toString() ||
+      essay.visibility === "public" ||
+      (essay.visibility === "shared" &&
+        permissionEntry &&
+        ["comment", "edit"].includes(permissionEntry.permission));
+
+    if (!canComment) {
+      return res.status(403).send("You are not allowed to comment on this essay.");
+    }
+
+    const safeRating = Math.min(5, Math.max(1, Number(rating) || 5));
+    await Review.create({
+      essay: essay._id,
+      reviewer: userId,
+      rating: safeRating,
+      comment: comment || "",
+    });
+
+    // increment reviewer points for contributing feedback
+    await User.findByIdAndUpdate(userId, { $inc: { points: 1 } });
+    recordActivity(req, `Reviewed "${essay.title}" with ${safeRating}★`);
+
+
+    const fallback = req.headers.referer || "/dashboard";
+    res.redirect(fallback);
+  } catch (err) {
+    console.error("Error adding comment:", err);
+    res.status(500).send("Error adding comment");
   }
 });
 

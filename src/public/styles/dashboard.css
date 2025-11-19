@@ -1,9 +1,29 @@
 /* src/public/styles/dashboard.css */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap');
+
+:root {
+  --font-heading: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
 body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: var(--font-body);
   margin: 0;
   background-color: #f8f9fa;
-  color: #333;
+  color: #1f2937;
+  line-height: 1.7;
+  letter-spacing: -0.01em;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--font-heading);
+  letter-spacing: -0.02em;
+}
+
+p {
+  font-size: 1rem;
+  font-family: var(--font-body);
+  color: #374151;
 }
 
 /* ===============================
@@ -75,6 +95,11 @@ nav a:hover {
   text-align: center;
 }
 
+.recent-activities {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
 /* --- Stat Cards --- */
 .stats {
   display: flex;
@@ -110,13 +135,32 @@ nav a:hover {
   color: #333;
 }
 
+.points-card {
+  min-width: 200px;
+}
+
+.progress-track {
+  position: relative;
+  background: #e9ecef;
+  border-radius: 6px;
+  height: 12px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, #00c851, #28a745);
+  width: 0;
+  transition: width 0.3s ease;
+}
+
 /* ===============================
    Recent Activities
 ================================= */
-.recent-activities {
-  text-align: center;
-}
-
 .recent-activities h2 {
   color: #007bff;
   font-size: 20px;

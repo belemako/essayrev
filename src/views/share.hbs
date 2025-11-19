@@ -86,6 +86,13 @@
         placeholder="Enter usernames separated by commas (e.g. alice,bob)"
       />
 
+      <label for="permission">Permission</label>
+      <select id="permission" name="permission" required>
+        <option value="view">View only</option>
+        <option value="comment">View + comment</option>
+        <option value="edit">Edit</option>
+      </select>
+
       <button type="submit">Share Essay</button>
     </form>
   </div>

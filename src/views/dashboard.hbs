@@ -1,62 +1,117 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <title>EssayRev | Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles/dashboard.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ["Playfair Display", "serif"],
+            body: ["Inter", "system-ui", "-apple-system", "Segoe UI", "sans-serif"]
+          },
+          colors: {
+            brand: {
+              50: "#eef2ff",
+              100: "#e0e7ff",
+              500: "#6366f1",
+              600: "#4f46e5",
+              700: "#4338ca"
+            }
+          }
+        }
+      }
+    };
+  </script>
   <script defer src="/scripts/dashboard.js"></script>
 </head>
-<body>
+<body class="min-h-screen bg-slate-50 font-body text-slate-900 antialiased">
 
-  <!-- Header -->
-  <header>
-    <h1>Dashboard</h1>
-    <a href="/logout" class="user-menu">Logout ({{user.username}})</a>
-  </header>
+  <div class="bg-gradient-to-br from-brand-600 via-indigo-600 to-sky-500 text-white">
+    <div class="mx-auto max-w-6xl px-6 pb-12 pt-10">
+      <div role="banner" class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p class="uppercase tracking-[0.35em] text-xs text-white/70">EssayRev</p>
+          <h1 class="mt-1 text-4xl font-heading font-semibold leading-tight">Welcome back, {{user.username}}!</h1>
+          <p class="text-sm text-white/80">Track your writing, sharing, and review progress in one place.</p>
+        </div>
+        <a href="/logout" class="inline-flex items-center justify-center rounded-full border border-white/40 px-5 py-2 text-sm font-semibold text-white transition hover:bg-white/10">Logout</a>
+      </div>
 
-  <!-- Navigation Bar -->
-  <nav>
-    <a href="/dashboard">Dashboard</a>
-    <a href="/essays/my">My Essays</a>
-    <a href="/essays/shared">Shared</a>
-    <a href="/essays/public">Public</a>
-    <a href="/essays/add">Add Essay</a>
-
-  </nav>
-
-  <!-- Dashboard Summary -->
-  <section class="dashboard">
-    <div class="stats">
-
-    <!-- My Essays -->
-<div class="card">
-  <h3># My Essays</h3>
-  <p><strong>{{myEssaysCount}}</strong> essays</p>
-</div>
-
-<!-- Shared -->
-<div class="card">
-  <h3># Shared</h3>
-  <p><strong>{{sharedEssaysCount}}</strong> essays</p>
-</div>
-
-<!-- Public -->
-<div class="card">
-  <h3># Public</h3>
-  <p><strong>{{publicEssaysCount}}</strong> essays</p>
-</div>
-
-    <!-- Recent Activities -->
-    <div class="recent-activities">
-      <h2>Recent Activities</h2>
-      <div class="activity-box" id="recent-activities">
-        {{#if recentActivity}}
-          <p>{{recentActivity}}</p>
-        {{else}}
-          <p>No recent activities yet.</p>
-        {{/if}}
+      <div role="navigation" class="mt-8 flex flex-wrap gap-3 text-sm font-semibold">
+        <a href="/dashboard" class="rounded-full bg-white/20 px-5 py-2 text-white shadow hover:bg-white/30">Dashboard</a>
+        <a href="/essays/my" class="rounded-full bg-white/10 px-5 py-2 text-white/90 transition hover:bg-white/20">My Essays</a>
+        <a href="/essays/shared" class="rounded-full bg-white/10 px-5 py-2 text-white/90 transition hover:bg-white/20">Shared</a>
+        <a href="/essays/public" class="rounded-full bg-white/10 px-5 py-2 text-white/90 transition hover:bg-white/20">Public</a>
+        <a href="/essays/add" class="rounded-full bg-white px-5 py-2 text-brand-600 transition hover:bg-slate-100">Add Essay</a>
       </div>
     </div>
-  </section>
+  </div>
+
+  <main class="mx-auto -mt-12 max-w-6xl space-y-10 px-6 pb-16">
+    <section class="rounded-3xl bg-white/90 p-6 shadow-xl shadow-brand-100/50 md:p-10">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-2xl font-heading text-slate-900">Recent activity</h2>
+          <p class="text-sm text-slate-500">Your latest posts, shares, and reviews</p>
+        </div>
+        <a href="/essays/add" class="inline-flex items-center gap-2 rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-brand-600/30 transition hover:bg-brand-700">
+          <span>➕</span> Start a new essay
+        </a>
+      </div>
+
+      <div class="mt-6 space-y-4">
+        {{#if recentActivities.length}}
+          {{#each recentActivities}}
+            <article class="flex items-start gap-4 rounded-2xl border border-slate-100 bg-gradient-to-r from-white via-slate-50 to-white/90 p-4 shadow-sm">
+              <div class="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-600 font-semibold text-lg">✦</div>
+              <div class="flex-1">
+                <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">{{this.timestamp}}</p>
+                <p class="mt-1 text-base leading-relaxed text-slate-700">{{this.message}}</p>
+              </div>
+            </article>
+          {{/each}}
+        {{else}}
+          <p class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-slate-500">No recent activities yet. Create or share an essay to get started!</p>
+        {{/if}}
+      </div>
+    </section>
+
+    <section class="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+      <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-lg transition hover:-translate-y-1 hover:shadow-xl">
+        <p class="text-sm uppercase tracking-[0.4em] text-slate-400">My essays</p>
+        <p class="mt-4 text-4xl font-heading text-slate-900">{{myEssaysCount}}</p>
+        <p class="mt-1 text-sm text-slate-500">drafts and published pieces</p>
+      </div>
+
+      <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-lg transition hover:-translate-y-1 hover:shadow-xl">
+        <p class="text-sm uppercase tracking-[0.4em] text-slate-400">Shared</p>
+        <p class="mt-4 text-4xl font-heading text-slate-900">{{sharedEssaysCount}}</p>
+        <p class="mt-1 text-sm text-slate-500">shared privately with readers</p>
+      </div>
+
+      <div class="rounded-3xl border border-slate-100 bg-white p-6 shadow-lg transition hover:-translate-y-1 hover:shadow-xl">
+        <p class="text-sm uppercase tracking-[0.4em] text-slate-400">Public</p>
+        <p class="mt-4 text-4xl font-heading text-slate-900">{{publicEssaysCount}}</p>
+        <p class="mt-1 text-sm text-slate-500">open to the entire community</p>
+      </div>
+
+      <div class="rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-500 p-6 text-white shadow-xl transition hover:-translate-y-1 hover:shadow-2xl">
+        <p class="text-sm uppercase tracking-[0.4em] text-white/80">Review points</p>
+        <p class="mt-4 text-4xl font-heading">{{user.points}}</p>
+        <p class="mt-1 text-sm text-white/80">Thoughtful feedback powers the community</p>
+        <div class="mt-6 h-3 w-full rounded-full bg-white/30">
+          <div class="h-full rounded-full bg-white shadow-sm" style="width: {{pointsProgress}}%;"></div>
+        </div>
+        <p class="mt-2 text-xs uppercase tracking-[0.3em] text-white/70">Next goal: 50 pts</p>
+      </div>
+    </section>
+  </main>
 
 </body>
 </html>
