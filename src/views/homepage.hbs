@@ -1,19 +1,59 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <title>EssayRev | Home</title>
-  <link rel="stylesheet" href="/styles/homepage.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ["Playfair Display", "serif"],
+            body: ["Inter", "system-ui", "-apple-system", "Segoe UI", "sans-serif"]
+          },
+          colors: {
+            brand: {
+              50: "#f5f3ff",
+              100: "#ede9fe",
+              500: "#7c3aed",
+              600: "#6d28d9",
+              700: "#5b21b6"
+            }
+          }
+        }
+      }
+    };
+  </script>
 </head>
-<body>
-  <div class="container">
-    <header>Home</header>
+<body class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 font-body text-white">
+  <div class="relative isolate overflow-hidden">
+    <div class="absolute inset-0 opacity-30" style="background-image: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.25), transparent 45%), radial-gradient(circle at 80% 0%, rgba(56,189,248,0.25), transparent 40%);"></div>
 
-    {{#if user}}
-      <p>Hello, {{user.username}}! <a href="/logout">Logout</a></p>
-    {{else}}
-      <a href="/signin" class="button">Sign in</a>
-      <a href="/signup" class="button">Sign up</a>
-    {{/if}}
+    <main class="relative mx-auto flex min-h-screen max-w-6xl flex-col items-center justify-center gap-12 px-6 py-16 text-center">
+      <div>
+        <p class="uppercase tracking-[0.35em] text-sm text-white/70">EssayRev</p>
+        <h1 class="mt-4 text-4xl font-heading font-semibold leading-tight text-white sm:text-5xl">Peer-powered editing and essays that shine.</h1>
+        <p class="mx-auto mt-4 max-w-2xl text-lg text-white/80">Share drafts, gather thoughtful reviews, and celebrate progress together. EssayRev is your collaborative studio for better writing.</p>
+      </div>
+
+      {{#if user}}
+        <div class="flex flex-col items-center gap-4 text-lg text-white/90">
+          <p>Hello, <strong>{{user.username}}</strong>! Ready to keep writing?</p>
+          <div class="flex flex-wrap justify-center gap-3">
+            <a href="/dashboard" class="rounded-full bg-white px-7 py-3 text-brand-600 font-semibold shadow-lg shadow-white/40 transition hover:-translate-y-0.5">Go to Dashboard</a>
+            <a href="/logout" class="rounded-full border border-white/40 px-7 py-3 font-semibold text-white transition hover:bg-white/10">Logout</a>
+          </div>
+        </div>
+      {{else}}
+        <div class="flex flex-wrap justify-center gap-4">
+          <a href="/signin" class="rounded-full bg-brand-600 px-8 py-3 text-lg font-semibold text-white shadow-lg shadow-brand-600/40 transition hover:bg-brand-700">Sign in</a>
+          <a href="/signup" class="rounded-full border border-white/30 px-8 py-3 text-lg font-semibold text-white/90 transition hover:bg-white/10">Create an account</a>
+        </div>
+      {{/if}}
+    </main>
   </div>
 </body>
 </html>

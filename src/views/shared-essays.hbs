@@ -2,63 +2,99 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Shared Essays | EssayRev</title>
-  <link rel="stylesheet" href="/styles/dashboard.css">
+  <title>EssayRev | Shared with me</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ["Playfair Display", "serif"],
+            body: ["Inter", "system-ui", "-apple-system", "Segoe UI", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
 </head>
-<body>
-  <header>
-    <h1>Shared With Me</h1>
-    <a href="/dashboard" class="user-menu">← Back to Dashboard</a>
-  </header>
+<body class="min-h-screen bg-slate-50 font-body text-slate-900">
+  <div class="bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-500 pb-16 text-white">
+    <div class="mx-auto flex max-w-5xl flex-col gap-4 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p class="text-xs uppercase tracking-[0.4em] text-white/70">EssayRev</p>
+        <h1 class="text-4xl font-heading">Shared with me</h1>
+        <p class="text-sm text-white/80">Essays you've been invited to edit or review.</p>
+      </div>
+      <a href="/dashboard" class="rounded-full border border-white/30 px-5 py-2 text-sm font-semibold text-white/90 transition hover:bg-white/20">Dashboard</a>
+    </div>
+  </div>
 
-  <section class="dashboard">
+  <main class="mx-auto -mt-12 max-w-5xl space-y-6 px-6 pb-16">
     {{#if essays.length}}
       {{#each essays}}
-        <div class="activity-box" style="margin-bottom:20px;">
-          <h3>{{this.title}}</h3>
-          <p>{{this.content}}</p>
-          <p><em>Shared by: {{this.author.username}}</em></p>
-          <div style="margin-top:10px; background:#f8f9fa; padding:10px; border-radius:6px;">
-            <strong>Comments</strong>
-            {{#if this.reviews.length}}
-              {{#each this.reviews}}
-                <div style="margin-top:6px;">
-                  <span style="font-weight:bold;">{{this.reviewer.username}}</span>
-                  {{#if this.rating}}<span style="color:#ffaa00;"> ({{this.rating}}★)</span>{{/if}}:
-                  <span>{{this.comment}}</span>
-                </div>
-              {{/each}}
-            {{else}}
-              <p style="margin-top:6px;">No comments yet.</p>
+        <article class="rounded-3xl border border-slate-100 bg-white p-6 shadow-lg">
+          <header class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p class="text-xs uppercase tracking-[0.3em] text-emerald-500">Shared by {{this.author.username}}</p>
+              <h2 class="mt-1 text-2xl font-heading text-slate-900">{{this.title}}</h2>
+              <p class="text-sm text-slate-500">Permission: <span class="font-semibold capitalize text-emerald-600">{{this.viewerPermission}}</span></p>
+            </div>
+            {{#if this.canEdit}}
+              <a href="/essays/edit/{{this._id}}" class="rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100">Edit essay</a>
             {{/if}}
-          </div>
+          </header>
+          <p class="mt-4 whitespace-pre-line text-base leading-relaxed text-slate-700">{{this.content}}</p>
+
+          <section class="mt-6 rounded-2xl bg-slate-50 p-5">
+            <p class="text-sm font-semibold uppercase tracking-[0.3em] text-slate-500">Comments</p>
+            {{#if this.reviews.length}}
+              <div class="mt-4 space-y-3">
+                {{#each this.reviews}}
+                  <div class="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                    <div class="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                      <span>{{this.reviewer.username}}</span>
+                      {{#if this.rating}}
+                        <span class="text-amber-500">({{this.rating}}★)</span>
+                      {{/if}}
+                    </div>
+                    <p class="mt-2 text-slate-600">{{this.comment}}</p>
+                  </div>
+                {{/each}}
+              </div>
+            {{else}}
+              <p class="mt-3 text-sm text-slate-500">No comments yet. Share your thoughts below.</p>
+            {{/if}}
+          </section>
 
           {{#if this.canComment}}
-            <form action="/essays/{{this._id}}/comment" method="POST" style="margin-top:10px;">
-              <label for="rating-{{this._id}}">Rating</label>
-              <select id="rating-{{this._id}}" name="rating" required>
-                <option value="5">5</option>
-                <option value="4">4</option>
-                <option value="3">3</option>
-                <option value="2">2</option>
-                <option value="1">1</option>
-              </select>
-              <label for="comment-{{this._id}}">Comment / edit suggestion</label>
-              <textarea id="comment-{{this._id}}" name="comment" rows="3" required></textarea>
-              <button type="submit" style="margin-top:8px;">Post comment</button>
+            <form action="/essays/{{this._id}}/comment" method="POST" class="mt-6 space-y-3 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
+              <div>
+                <label class="text-sm font-semibold text-slate-600" for="rating-{{this._id}}">Rating</label>
+                <select id="rating-{{this._id}}" name="rating" required class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-base text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200">
+                  <option value="5">5</option>
+                  <option value="4">4</option>
+                  <option value="3">3</option>
+                  <option value="2">2</option>
+                  <option value="1">1</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-sm font-semibold text-slate-600" for="comment-{{this._id}}">Comment or suggestion</label>
+                <textarea id="comment-{{this._id}}" name="comment" rows="3" required class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-base text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"></textarea>
+              </div>
+              <button type="submit" class="inline-flex w-full items-center justify-center rounded-2xl bg-emerald-600 px-4 py-3 text-base font-semibold text-white shadow-lg shadow-emerald-600/40 transition hover:-translate-y-0.5">Post comment</button>
             </form>
           {{/if}}
-
-          {{#if this.canEdit}}
-            <form action="/essays/edit/{{this._id}}" method="GET" style="margin-top:10px;">
-              <button type="submit" style="background-color:#289fa7;">Edit essay</button>
-            </form>
-          {{/if}}
-        </div>
+        </article>
       {{/each}}
     {{else}}
-      <p>No essays have been shared with you yet.</p>
+      <div class="rounded-3xl border border-dashed border-slate-200 bg-white/70 p-10 text-center">
+        <p class="text-lg text-slate-600">No essays have been shared with you yet.</p>
+      </div>
     {{/if}}
-  </section>
+  </main>
 </body>
 </html>
