@@ -61,11 +61,6 @@ router.get("/logout", (req, res) => {
   });
 });
 
-
-router.get("/signin", (req, res) => {
-  res.render("signin");
-});
-
 router.post("/signin", async (req, res) => {
   const { username, password } = req.body;
 
@@ -82,28 +77,27 @@ router.post("/signin", async (req, res) => {
       return res.status(401).send("Incorrect password.");
     }
 
-    // ✅ Save logged-in user to session
-    req.session.user = {
-      _id: user._id,
-      username: user.username,
-      email: user.email,
-    };
+    req.session.regenerate((err) => {
+      if (err) {
+        console.error("Session regeneration failed:", err);
+        return res.status(500).send("Session error. Try again.");
+      }
 
-    console.log(`✅ ${username} successfully signed in`);
+      req.session.user = {
+        _id: user._id,
+        username: user.username,
+        email: user.email,
+      };
 
-    // ✅ Fetch this user's essays
-    const essays = await Essay.find({ author: user._id });
-    const essayCount = essays.length;
+      console.log(`✅ ${username} successfully signed in`);
 
-    // ✅ Render dashboard with essay stats
-    res.render("dashboard", {
-      user,
-      essayCount,
-      essays,
-      recentActivity:
-        essayCount > 0
-          ? `You have ${essayCount} essay${essayCount > 1 ? "s" : ""}.`
-          : "No essays yet. Try adding one!",
+      req.session.save((saveErr) => {
+        if (saveErr) {
+          console.error("Session save failed:", saveErr);
+          return res.status(500).send("Session error. Try again.");
+        }
+        res.redirect("/dashboard");
+      });
     });
   } catch (error) {
     console.error("Error during signin:", error);

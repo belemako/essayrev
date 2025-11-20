@@ -11,15 +11,32 @@ import "./db.mjs";
 import authRouter from "./auth.mjs";
 import essaysRouter from "./essays.mjs";
 
+hbs.registerHelper("gt", (a, b) => a > b);
+hbs.registerHelper("multiply", (a, b) => (Number(a) || 0) * (Number(b) || 0));
+
+class ActivityTracker {
+  constructor(session) {
+    this.session = session;
+    this.session.activities = this.session.activities || [];
+  }
+
+  add(message) {
+    const entry = {
+      message,
+      timestamp: new Date().toLocaleString(),
+    };
+    this.session.activities.unshift(entry);
+    this.session.activities = this.session.activities.slice(0, 5);
+    return entry;
+  }
+}
+
 const app = express();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 app.set("views", path.join(__dirname, "views"));
 app.set("view engine", "hbs");
-
-hbs.registerHelper("gt", (a, b) => a > b);
-hbs.registerHelper("multiply", (a, b) => (Number(a) || 0) * (Number(b) || 0));
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "public")));
@@ -44,6 +61,13 @@ app.use(
     },
   })
 );
+
+app.use((req, res, next) => {
+  if (req.session) {
+    req.activityTracker = new ActivityTracker(req.session);
+  }
+  next();
+});
 
 app.use((req, res, next) => {
   res.locals.user = req.session.user || null;
