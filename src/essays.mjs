@@ -5,6 +5,11 @@ import {User, Essay, Review} from "./db.mjs";
 const router = express.Router();
 
 function recordActivity(req, message) {
+  if (req.activityTracker) {
+    req.activityTracker.add(message);
+    return;
+  }
+
   if (!req.session.activities) req.session.activities = [];
   req.session.activities.unshift({
     message,

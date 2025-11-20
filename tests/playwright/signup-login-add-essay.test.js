@@ -29,6 +29,7 @@ test("User can sign up, log in, and add a new essay", async ({ page }) => {
   await page.fill("textarea[name=\"content\"]", "This essay was added by Playwright test.");
   await page.click("button[type=\"submit\"]");
 
-  // ✅ Verify success message or confirmation
-  await expect(page.locator("body")).toContainText("Essay added successfully");
+  // ✅ Verify the new essay shows up in My Essays
+  await expect(page).toHaveURL(/\/essays\/my/);
+  await expect(page.locator("article")).toContainText("Functional Testing with Playwright");
 });
