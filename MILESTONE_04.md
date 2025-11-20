@@ -25,13 +25,13 @@ Special Instructions for Form 1
 ---
 Submit a unique username/email/password. Successful submission redirects to sign-in.
 
-URL for form 2 (for current milestone)
+URL for form 2 
 ---
 https://final-project-belemako-s2xx.onrender.com/essays/share/:id (use "Share" button from My Essays to navigate)
 
 Special Instructions for Form 2
 ---
-Log in, go to “My Essays”, click “Share” on an essay, and choose visibility + permission before submitting.
+Log in, go to “My Essays”, click “Share” on an essay, and choose visibility + permission before submitting. When “Shared” is selected, enter comma-separated usernames; when “Public” is selected, pick the permission level for everyone.
 
 URL for form 3 (from previous milestone) 
 ---
