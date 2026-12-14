@@ -181,3 +181,11 @@ Vitest Official Docs
 
 Playwright Docs
  – for end-to-end testing setup.
+
+ ## Copyright
+
+Copyright © 2025 Belema J. Debela. All rights reserved.
+
+EssayRev was created by Belema J. Debela as an individual project. Original source code, documentation, and project materials in this repository belong to the author.
+
+Third-party libraries and tools used in this project remain under their respective licenses.
