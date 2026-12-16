@@ -26,21 +26,28 @@ router.get("/essays/add", (req, res) => {
 // Handle essay creation
 router.post("/add-essay", async (req, res) => {
   try {
-    const { title, content } = req.body;
+    const title = (req.body.title || "").trim();
+    const content = (req.body.content || "").trim();
 
-    // ✅ Ensure user is logged in
     const user = req.session.user;
     if (!user) {
       return res.render("signin", { error: "Please sign in first." });
     }
 
-    // ✅ Always create essays as private initially
+    if (!title || !content) {
+      return res.status(400).render("add-essay", {
+        error: "Title and content are required.",
+        title,
+        content,
+      });
+    }
+
     const essay = new Essay({
       author: user._id,
       title,
       content,
-      visibility: "private",  // enforce privacy
-      allowedViewers: []      // no viewers until shared
+      visibility: "private",
+      allowedViewers: [],
     });
 
     await essay.save();
@@ -48,7 +55,6 @@ router.post("/add-essay", async (req, res) => {
     console.log(`✅ Essay "${title}" created as private by ${user.username}`);
     recordActivity(req, `Added essay "${title}"`);
 
-    // ✅ Redirect to dashboard or My Essays
     res.redirect("/essays/my");
   } catch (err) {
     console.error("Error adding essay:", err);
@@ -166,7 +172,8 @@ router.post("/essays/edit/:id", async (req, res) => {
   const user = res.locals.user;
   if (!user) return res.redirect("/signin");
 
-  const { title, content } = req.body;
+  const title = (req.body.title || "").trim();
+  const content = (req.body.content || "").trim();
   const essay = await Essay.findById(req.params.id);
   if (!essay) return res.status(404).send("Essay not found.");
 
@@ -179,10 +186,15 @@ router.post("/essays/edit/:id", async (req, res) => {
     (essay.visibility === "public" && essay.publicPermission === "edit");
   if (!canEdit) return res.status(403).send("Not allowed to edit this essay.");
 
+  if (!title || !content) {
+    return res.status(400).render("edit-essay", {
+      essay: { ...essay.toObject(), title, content },
+      error: "Title and content are required.",
+    });
+  }
+
   essay.title = title;
   essay.content = content;
-  // essay.points = essay.points || 0; // retain existing points
-  // essay.points += 1; // increase points for editing
   await essay.save();
   recordActivity(req, `Edited essay "${essay.title}"`);
   res.redirect("/essays/my");
@@ -389,18 +401,29 @@ router.post("/essays/:id/comment", async (req, res) => {
       return res.status(403).send("You are not allowed to comment on this essay.");
     }
 
-    const safeRating = Math.min(5, Math.max(1, Number(rating) || 5));
+    const numericRating = Number(rating);
+    if (!Number.isInteger(numericRating) || numericRating < 1 || numericRating > 5) {
+      return res.status(400).send("Rating must be a whole number from 1 to 5.");
+    }
+
     await Review.create({
       essay: essay._id,
       reviewer: userId,
-      rating: safeRating,
-      comment: comment || "",
+      rating: numericRating,
+      comment: (comment || "").trim(),
     });
 
-    // increment reviewer points for contributing feedback
-    await User.findByIdAndUpdate(userId, { $inc: { points: 1 } });
-    recordActivity(req, `Reviewed "${essay.title}" with ${safeRating}★`);
+    const ratingStats = await Review.aggregate([
+      { $match: { essay: essay._id } },
+      { $group: { _id: "$essay", avgRating: { $avg: "$rating" } } },
+    ]);
+    essay.avgRating = ratingStats[0]
+      ? Math.round(ratingStats[0].avgRating * 10) / 10
+      : 0;
+    await essay.save();
 
+    await User.findByIdAndUpdate(userId, { $inc: { points: 1 } });
+    recordActivity(req, `Reviewed "${essay.title}" with ${numericRating}★`);
 
     const fallback = req.headers.referer || "/dashboard";
     res.redirect(fallback);

@@ -35,6 +35,10 @@
       </header>
 
       <section class="mt-10 rounded-3xl bg-white/95 p-8 text-slate-900 shadow-2xl shadow-indigo-900/40">
+        {{#if error}}
+          <div class="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{error}}</div>
+        {{/if}}
+
         <form action="/essays/edit/{{essay._id}}" method="POST" class="space-y-6">
           <div>
             <label class="text-sm font-semibold text-slate-600">Title</label>

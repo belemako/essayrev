@@ -38,15 +38,18 @@
         {{#if message}}
           <div class="mb-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{message}}</div>
         {{/if}}
+        {{#if error}}
+          <div class="mb-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{error}}</div>
+        {{/if}}
 
         <form action="/add-essay" method="POST" class="space-y-6">
           <div>
             <label class="text-sm font-semibold text-slate-600">Title</label>
-            <input type="text" name="title" required class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-base text-slate-900 shadow-sm focus:border-slate-500 focus:ring-2 focus:ring-slate-200" placeholder="Give your essay a memorable name" />
+            <input type="text" name="title" value="{{title}}" required class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-base text-slate-900 shadow-sm focus:border-slate-500 focus:ring-2 focus:ring-slate-200" placeholder="Give your essay a memorable name" />
           </div>
           <div>
             <label class="text-sm font-semibold text-slate-600">Content</label>
-            <textarea name="content" rows="8" required class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-base text-slate-900 shadow-sm focus:border-slate-500 focus:ring-2 focus:ring-slate-200" placeholder="Write your essay here..."></textarea>
+            <textarea name="content" rows="8" required class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-3 text-base text-slate-900 shadow-sm focus:border-slate-500 focus:ring-2 focus:ring-slate-200" placeholder="Write your essay here...">{{content}}</textarea>
           </div>
           <button type="submit" class="inline-flex w-full items-center justify-center rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-500 px-4 py-3 text-base font-semibold text-white shadow-lg shadow-indigo-600/40 transition hover:-translate-y-0.5">Submit essay</button>
         </form>

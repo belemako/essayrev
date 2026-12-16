@@ -7,9 +7,9 @@ EssayRev is a peer-review web application where users can post essays and receiv
 
 The app allows writers to:
 
-Post essays with titles, tags, and content.
+Post essays with titles and content.
 
-Choose the essay’s visibility — public (anyone can read and review) or private (only specific users can access).
+Choose the essay’s visibility — public (anyone can read), private (only the author), or shared (selected users with view, comment, or edit permission).
 
 Receive reviews with ratings and comments.
 
@@ -26,7 +26,7 @@ The application stores Users, Essays, and Reviews.
 
   Each essay can have multiple reviews.
 
-  Essays can be public or private (visible only to selected users).
+  Essays can be public, private, or shared (visible only to selected users with a permission level).
 
   Each review references both the essay and the reviewer.
 
@@ -54,8 +54,12 @@ Essay:
   title: "The Ethics of AI",
   content: "Artificial intelligence is reshaping the future...",
   tags: ["AI", "ethics", "technology"],
-  visibility: "private", // or "public"
-  allowedViewers: [ObjectId("userId1"), ObjectId("userId2")],
+  visibility: "shared", // "public", "private", or "shared"
+  allowedViewers: [
+    { user: ObjectId("userId1"), permission: "comment" }, // "view" | "comment" | "edit"
+    { user: ObjectId("userId2"), permission: "view" }
+  ],
+  publicPermission: "view", // used when visibility is "public": "view" | "comment" | "edit"
   avgRating: 4.5,
   createdAt: ISODate("2025-10-29T18:00:00Z")
 }
@@ -74,41 +78,41 @@ Review :
 
 
 
-## [Link to Commented First Draft Schema](db.mjs)
+## [Link to Commented First Draft Schema](src/db.mjs)
 Schemas included: UserSchema, EssaySchema, ReviewSchema
 
 
 ## Wireframes
 
-/homepage – landing page introducing EssayRev and its core features  
+`/` – landing page introducing EssayRev and its core features  
 ![homepage](documentation/homepage.png)
 
-/signup – page for creating a new user account  
+`/signup` – page for creating a new user account  
 ![signup](documentation/signup.png)
 
-/login – page for logging in to an existing account  
+`/signin` – page for logging in to an existing account  
 ![login](documentation/login.png)
 
-/dashboard – main user dashboard with quick stats and recent activity  
+`/dashboard` – main user dashboard with quick stats and recent activity  
 ![dashboard](documentation/dashboard.png)
 
-/myessay – page showing all essays created by the logged-in user  
+`/essays/my` – page showing all essays created by the logged-in user  
 ![myessay](documentation/myessay.png)
 
-/sharedessay – page displaying essays shared privately with the user  
+`/essays/shared` – page displaying essays shared privately with the user  
 ![sharedessay](documentation/sharedessay.png)
 
-/publicessay – page listing all public essays for browsing and review  
+`/essays/public` – page listing all public essays for browsing and review  
 ![publicessay](documentation/publicessay.png)
 
-/addnewessay – page for submitting a new essay (title, content, tags, visibility)  
+`/essays/add` – page for submitting a new essay (title and content; starts private)  
 ![addnewessay](documentation/addnewessay.png)
 
-/editessay – page for editing an existing essay  
+`/essays/edit/:id` – page for editing an existing essay  
 ![editessay](documentation/editessay.png)
 
-/addreview – page for reviewing another user’s essay (rating + comment)  
-![addreview](documentation/addreview.png)
+`/essays/share/:id` – page for setting visibility and sharing permissions  
+Reviews are posted from the shared/public essay pages via `POST /essays/:id/comment`.
 
 
 
@@ -157,7 +161,7 @@ Total: 12 points (only 10 required)
 
 Includes:
 
-Express setup with routes (index.mjs, essays.mjs, auth.mjs)
+Express setup with routes (`src/app.mjs`, `src/essays.mjs`, `src/auth.mjs`)
 
 MongoDB connection via mongoose
 
